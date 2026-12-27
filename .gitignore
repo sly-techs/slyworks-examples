@@ -1,0 +1,44 @@
+# Build outputs
+build/
+build-*/
+_build/
+_build*/
+out/
+dist/
+cmake-build-*/
+compile_commands.json
+
+# Compiled artifacts
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.lib
+*.exe
+*.d
+*.pch
+
+# Editor & IDE metadata
+.vscode/
+.idea/
+.cache/
+.project
+.cproject
+.settings/
+.classpath
+.factorypath
+.metadata/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Local review / backup files
+CHANGE-NOTE.md
+*.pre-*
+*.bak
+*.orig
+*.tgz
