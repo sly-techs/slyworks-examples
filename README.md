@@ -119,7 +119,13 @@ Or run one example directly:
 | [slyworks-backend-sim](https://github.com/sly-techs/slyworks-backend-sim) | in-memory simulation backend (SimWorks) |
 | [slyworks-backend-pcap](https://github.com/sly-techs/slyworks-backend-pcap) | libpcap / Npcap backend (PcapWorks) and PcapDump writer |
 | [slyworks-backend-dpdk](https://github.com/sly-techs/slyworks-backend-dpdk) | DPDK backend (DpdkWorks) |
-| [slyworks-backend-napatech](https://github.com/sly-techs/slyworks-backend-napatech) | Napatech SmartNIC backend (NapatechWorks) |
+| slyworks-backend-napatech | the Napatech backend (NapatechWorks), available separately; supports Napatech SmartNIC adapters |
+
+## Trademarks
+
+Napatech and NTAPI are trademarks of Napatech A/S. Sly Technologies is not affiliated
+with or endorsed by Napatech. The Napatech backend requires the NTAPI SDK and drivers,
+obtained from Napatech.
 
 ## License
 
