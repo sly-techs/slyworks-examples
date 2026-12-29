@@ -64,7 +64,13 @@ int main()
         for (std::size_t i = 0; i < ports.size() && i < 8u; i++) {
             const std::string name(ports[i].name());
             std::cout << "  port[" << i << "] name='" << name << "' flags=0x" << std::hex << ports[i].flags()
-                      << std::dec << '\n';
+                      << std::dec << " mac=";
+            if (ports[i].has_mac_address()) {
+                std::cout << ports[i].mac_address();
+            } else {
+                std::cout << '-';
+            }
+            std::cout << '\n';
         }
 
         /* 2. Write synthetic Ethernet frames into a temporary .pcap file. */

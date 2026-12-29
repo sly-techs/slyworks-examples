@@ -40,6 +40,7 @@
 #include <sly/networks/napatech.h>
 #include <sly/networks/works.h>
 #include <sly/protocol/core/l2_frame_type.h>
+#include <sly/protocol/core/address/mac_address.h>
 
 int main(void)
 {
@@ -61,8 +62,11 @@ int main(void)
             fprintf(stderr, "ex870: port %u: %s\n", i, info.message);
             continue;
         }
-        printf("  port %u: %-8s link=%s speed=%u Mbps mtu=%u l2=%s\n", pi.port_id, pi.name,
-               pi.link_up ? "up" : "down", pi.link_speed_mbps, pi.mtu, sly_l2_frame_name(pi.l2_type));
+        char mac[SLY_MAC_ADDR_STR_MAX];
+        sly_mac_address_format(pi.mac_address, mac, sizeof mac);
+        printf("  port %u: %-8s link=%s speed=%u Mbps mtu=%u l2=%s mac=%s\n", pi.port_id, pi.name,
+               pi.link_up ? "up" : "down", pi.link_speed_mbps, pi.mtu, sly_l2_frame_name(pi.l2_type),
+               pi.mac_address_present ? mac : "-");
     }
 
     sly_networks_close(w);

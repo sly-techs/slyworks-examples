@@ -75,7 +75,13 @@ int main()
             std::cout << "  port " << p.port_id() << ' ' << std::left << std::setw(16) << p.name()
                       << " l2=" << std::setw(12) << p.l2_name() << ' ' << (p.is_up() ? "up" : "down")
                       << (p.is_loopback() ? " loopback" : "")
-                      << ((p.flags() & SLY_PCAP_PORT_F_OFFLINE) != 0u ? " offline" : "") << '\n';
+                      << ((p.flags() & SLY_PCAP_PORT_F_OFFLINE) != 0u ? " offline" : "") << " mac=";
+            if (p.has_mac_address()) {
+                std::cout << p.mac_address();
+            } else {
+                std::cout << '-';
+            }
+            std::cout << '\n';
         }
 
         print_ports("all()", PortFilter::all().apply(ports));

@@ -48,6 +48,7 @@
 #include <sly/networks.h>
 #include <sly/networks/pcap.h>
 #include <sly/networks/port_filter.h>
+#include <sly/protocol/core/address/mac_address.h>
 #include <sly/protocol/core/l2_frame_type.h>
 
 static void print_filtered(sly_networks_t *pcap, const char *label, const sly_port_filter_t *f)
@@ -93,11 +94,14 @@ int main(void)
         if (sly_networks_port_info(pcap, i, &pi, &err) != SLY_OK) {
             continue;
         }
-        printf("  port %u %-16s l2=%-12s %s%s%s\n", pi.port_id, pi.name,
+        char mac[SLY_MAC_ADDR_STR_MAX];
+        sly_mac_address_format(pi.mac_address, mac, sizeof mac);
+        printf("  port %u %-16s l2=%-12s %s%s%s mac=%s\n", pi.port_id, pi.name,
                sly_l2_frame_name((uint8_t)pi.l2_type),
                pi.link_up ? "up" : "down",
                (pi.flags & SLY_PORT_F_LOOPBACK) != 0u ? " loopback" : "",
-               (pi.flags & SLY_PCAP_PORT_F_OFFLINE) != 0u ? " offline" : "");
+               (pi.flags & SLY_PCAP_PORT_F_OFFLINE) != 0u ? " offline" : "",
+               pi.mac_address_present ? mac : "-");
     }
 
     sly_port_filter_t f;

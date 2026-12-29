@@ -75,7 +75,13 @@ int main(int argc, char **argv)
         for (const PortInfo &pi : w.ports()) {
             std::cout << "  port " << pi.port_id() << ": " << pi.name() << " link="
                       << (pi.link_up() ? "up" : "down") << " speed=" << pi.link_speed_mbps()
-                      << " Mbps mtu=" << pi.mtu() << " l2=" << pi.l2_name() << '\n';
+                      << " Mbps mtu=" << pi.mtu() << " l2=" << pi.l2_name() << " mac=";
+            if (pi.has_mac_address()) {
+                std::cout << pi.mac_address();
+            } else {
+                std::cout << '-';
+            }
+            std::cout << '\n';
         }
     } catch (const std::exception &e) {
         std::cerr << "ex860: cannot open DPDK session: " << e.what() << '\n';

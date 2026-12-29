@@ -45,6 +45,7 @@
 #include <sly/common/version.h>
 #include <sly/networks.h>
 #include <sly/networks/pcap.h>
+#include <sly/protocol/core/address/mac_address.h>
 #include <sly/networks/sim_frames.h>
 
 int main(void)
@@ -67,8 +68,12 @@ int main(void)
            sly_networks_backend_name(pcap), port_count);
     for (uint32_t i = 0; i < port_count && i < 8u; i++) {
         sly_port_info_t pi;
+        char mac[SLY_MAC_ADDR_STR_MAX];
+        sly_port_info_init(&pi);
         if (sly_networks_port_info(pcap, i, &pi, &err) == SLY_OK) {
-            printf("  port[%u] name='%s' flags=0x%x\n", i, pi.name, pi.flags);
+            sly_mac_address_format(pi.mac_address, mac, sizeof mac);
+            printf("  port[%u] name='%s' flags=0x%x mac=%s\n", i, pi.name, pi.flags,
+                   pi.mac_address_present ? mac : "-");
         }
     }
 
