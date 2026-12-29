@@ -73,6 +73,7 @@ int main(void)
     settings.eal_argc = (uint32_t)(sizeof kEalArgs / sizeof kEalArgs[0]);
     settings.vdevs = kVdevs;
     settings.vdev_count = 1u;
+    settings.tx_burst_size = 1u;
 
     sly_error_info_t info;
     sly_error_info_init(&info);

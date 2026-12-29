@@ -70,7 +70,7 @@ int main()
 
 
     DpdkSettings settings;
-    settings.no_huge().no_pci().no_telemetry().vdev("net_ring0");
+    settings.no_huge().no_pci().no_telemetry().vdev("net_ring0").tx_burst_size(1u);
 
     try {
         DpdkWorks w("ex861", settings);

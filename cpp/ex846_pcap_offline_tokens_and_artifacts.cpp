@@ -208,18 +208,24 @@ int main()
 
         std::uint32_t n_artifacts = 0u;
         /* Block in get() until an artifact arrives; the end of the file ends the channel. */
-        while (n_artifacts < FRAME_COUNT && artifacts.is_active()) {
-            FrameInfo &info = artifacts.get();
-            n_artifacts++;
-            std::cout << "  artifact #" << n_artifacts << " sequence " << info.sequence << " length " << info.length << '\n';
-            artifacts.release(info);
+        try {
+            while (n_artifacts < FRAME_COUNT && artifacts.is_active()) {
+                FrameInfo &info = artifacts.get();
+                n_artifacts++;
+                std::cout << "  artifact #" << n_artifacts << " sequence " << info.sequence << " length " << info.length << '\n';
+                artifacts.release(info);
+            }
+        } catch (const SessionShutdownException &) {
         }
 
         std::uint32_t n_packets = 0u;
-        while (n_packets < FRAME_COUNT && packets.is_active()) {
-            Packet &pkt = packets.get();
-            n_packets++;
-            packets.release(pkt);
+        try {
+            while (n_packets < FRAME_COUNT && packets.is_active()) {
+                Packet &pkt = packets.get();
+                n_packets++;
+                packets.release(pkt);
+            }
+        } catch (const SessionShutdownException &) {
         }
 
         std::this_thread::sleep_for(200ms);

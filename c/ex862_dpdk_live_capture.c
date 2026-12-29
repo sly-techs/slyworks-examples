@@ -206,6 +206,7 @@ int main(int argc, char **argv)
         settings.eal_flags = SLY_DPDK_EAL_NO_HUGE | SLY_DPDK_EAL_NO_PCI | SLY_DPDK_EAL_NO_TELEMETRY;
         settings.vdevs = vdevs;
         settings.vdev_count = 1u;
+        settings.tx_burst_size = 1u;
     }
 
     sly_error_info_t err;

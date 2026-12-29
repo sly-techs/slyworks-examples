@@ -147,7 +147,7 @@ int main(int argc, char **argv)
     DpdkSettings settings;
     settings.enable_packet_dissector(true).no_telemetry();
     if (!live) {
-        settings.no_huge().no_pci().vdev("net_ring0");
+        settings.no_huge().no_pci().vdev("net_ring0").tx_burst_size(1u);
     }
 
     try {
