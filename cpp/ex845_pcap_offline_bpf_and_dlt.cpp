@@ -83,7 +83,7 @@ Counts read_offline(PcapWorks &pcap, const Port &port, const char *label,
     PacketChannel ch = pcap.packet_channel((std::string("rx-") + label).c_str());
     ProtocolStack stack;
     Capture::Builder cb = pcap.capture("cap-" + std::string(label), port);
-    cb.assign_to(ch).using_stack(stack);
+    cb.assign_to(ch).set_stack(stack);
     if (filter != nullptr) {
         /* Portable packet filter. The builder keeps its own copy of *filter. */
         cb.filter(*filter);

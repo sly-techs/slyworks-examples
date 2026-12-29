@@ -119,7 +119,7 @@ void run_capture(const char *label, ProtocolStack *stack,
     auto builder = sim.capture("cap", sim0);
     builder.assign_to(ch);
     if (stack != nullptr) {
-        builder.using_stack(*stack);
+        builder.set_stack(*stack);
     }
     Capture cap = builder.apply();
 

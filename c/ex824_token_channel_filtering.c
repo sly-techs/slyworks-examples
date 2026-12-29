@@ -215,7 +215,7 @@ int main(void)
     sly_capture_builder_set_virtual_port(cb, sim0, &err);
     sly_capture_builder_assign_to(cb, ch, &err);
     sly_capture_builder_assign_to_token_channel(cb, tokens, &err);
-    sly_capture_builder_using_stack(cb, &stack, &err);
+    sly_capture_builder_set_stack(cb, &stack, &err);
     /* Operation level: VLAN is suppressed everywhere, even where an endpoint enabled it. */
     sly_capture_builder_disable_protocol(cb, SLY_PROTO_VLAN, &err);
     sly_capture_t *cap = NULL;

@@ -23,7 +23,7 @@
  * Shows how an application changes how TCP and UDP payloads are dispatched
  * to application protocols, using a ProtocolStack blueprint built with
  * sly_protocol_stack_builder_* and used by Capture through
- * sly_capture_builder_using_stack():
+ * sly_capture_builder_set_stack():
  *
  * 1. PortTable: clone the port table of the scope registry, map a custom
  *    UDP port (5353 is not used; 5300 is mapped here) to the DNS handler
@@ -121,7 +121,7 @@ static void run_capture(const char *label, sly_protocol_stack_t *stack,
     sly_capture_builder_set_virtual_port(cb, sim0, &err);
     sly_capture_builder_assign_to(cb, ch, &err);
     if (stack != NULL) {
-        sly_capture_builder_using_stack(cb, stack, &err);
+        sly_capture_builder_set_stack(cb, stack, &err);
     }
     sly_capture_t *cap = NULL;
     sly_capture_builder_apply(cb, &cap, &err);

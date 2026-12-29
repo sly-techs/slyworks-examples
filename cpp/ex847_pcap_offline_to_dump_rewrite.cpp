@@ -127,7 +127,7 @@ int main()
             PcapWorks pcap("pcap-rewrite", settings);
             SystemPort port = pcap.open_offline(in_path);
             PacketChannel ch = pcap.packet_channel("rx-filter");
-            Capture cap = pcap.capture("cap-filter", port).assign_to(ch).using_processor(filter).apply();
+            Capture cap = pcap.capture("cap-filter", port).assign_to(ch).set_processor(filter).apply();
             PcapDump out = PcapDump::open(out_path, port);
             /* Block in get() until a packet arrives; the end of the file ends the channel. */
             try {
@@ -157,7 +157,7 @@ int main()
             SystemPort port = pcap.open_offline(out_path);
             PacketChannel ch = pcap.packet_channel("rx-readback");
             ProtocolStack stack;
-            Capture cap = pcap.capture("cap-readback", port).assign_to(ch).using_stack(stack).apply();
+            Capture cap = pcap.capture("cap-readback", port).assign_to(ch).set_stack(stack).apply();
             /* Block in get() until a packet arrives; the end of the file ends the channel. */
             try {
                 while (ch.is_active()) {

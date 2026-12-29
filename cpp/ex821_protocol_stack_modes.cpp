@@ -176,14 +176,14 @@ void run_capture_mode(int mode, const char *label)
     builder.descriptor_type(DescriptorType::Type2).assign_to(ch);
     if (mode == 0) {
         stack.enable_packet_dissector(false);
-        builder.using_stack(stack);
+        builder.set_stack(stack);
     } else if (mode == 1) {
         stack.enable_packet_dissector(true);
-        builder.using_stack(stack);
+        builder.set_stack(stack);
     } else if (mode == 2) {
-        builder.using_dissector(tcpip::dissector());
+        builder.set_dissector(tcpip::dissector());
     } else {
-        builder.using_processor(custom_proc);
+        builder.set_processor(custom_proc);
     }
     Capture cap = builder.apply();
 

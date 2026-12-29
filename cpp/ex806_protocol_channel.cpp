@@ -127,7 +127,7 @@ int main()
             PacketChannel channel = sim.packet_channel("rx-0");
             Capture capture = sim.capture("packets", sim0)
                                   .assign_to(channel)
-                                  .using_processor(processor)
+                                  .set_processor(processor)
                                   .apply();
 
             send_frames(sim, sim0);

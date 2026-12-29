@@ -209,15 +209,15 @@ static void run_capture_mode(int mode, const char *label)
     sly_protocol_stack_init(&stack);
     if (mode == 0) {
         sly_protocol_stack_enable_packet_dissector(&stack, false);
-        sly_capture_builder_using_stack(cb, &stack, &err);
+        sly_capture_builder_set_stack(cb, &stack, &err);
     } else if (mode == 1) {
         sly_protocol_stack_enable_packet_dissector(&stack, true);
-        sly_capture_builder_using_stack(cb, &stack, &err);
+        sly_capture_builder_set_stack(cb, &stack, &err);
     } else if (mode == 2) {
-        sly_capture_builder_using_dissector(cb, sly_tcpip_dissector(), &err);
+        sly_capture_builder_set_dissector(cb, sly_tcpip_dissector(), &err);
     } else {
         sly_processor_init(&custom_proc, &k_custom_ops, &cctx);
-        sly_capture_builder_using_processor(cb, &custom_proc, NULL, NULL, &err);
+        sly_capture_builder_set_processor(cb, &custom_proc, NULL, NULL, &err);
     }
     sly_capture_builder_apply(cb, &cap, &err);
 

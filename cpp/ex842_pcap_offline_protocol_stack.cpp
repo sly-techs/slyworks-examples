@@ -154,7 +154,7 @@ int main()
         Capture cap = pcap.capture("cap-stack", port)
                           .assign_to(ch)
                           .assign_to(tokens)
-                          .using_stack(stack)
+                          .set_stack(stack)
                           .apply();
 
         /* 3. Dissect and verify TCP, DNS, HTTP, and TLS packets from disk. */

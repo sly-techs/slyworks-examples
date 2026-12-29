@@ -179,7 +179,7 @@ int main(void)
     sly_capture_builder_t *cb = sly_networks_capture_port(pcap, "cap-stack", port, &err);
     sly_capture_builder_assign_to(cb, ch, &err);
     sly_capture_builder_assign_to_token_channel(cb, tokens, &err);
-    sly_capture_builder_using_stack(cb, &stack, &err);
+    sly_capture_builder_set_stack(cb, &stack, &err);
     sly_capture_t *cap = NULL;
     sly_capture_builder_apply(cb, &cap, &err);
 

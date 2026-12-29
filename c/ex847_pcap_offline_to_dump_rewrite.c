@@ -153,7 +153,7 @@ int main(void)
     sly_packet_channel_t *ch = sly_networks_packet_channel(pcap, "rx-filter", NULL, &err);
     sly_capture_builder_t *cb = sly_networks_capture_port(pcap, "cap-filter", port, &err);
     sly_capture_builder_assign_to(cb, ch, &err);
-    sly_capture_builder_using_processor(cb, &filter.processor, NULL, NULL, &err);
+    sly_capture_builder_set_processor(cb, &filter.processor, NULL, NULL, &err);
     sly_capture_t *cap = NULL;
     sly_capture_builder_apply(cb, &cap, &err);
 
@@ -192,7 +192,7 @@ int main(void)
         sly_protocol_stack_init(&stack);
         cb = sly_networks_capture_port(pcap, "cap-readback", port, &err);
         sly_capture_builder_assign_to(cb, ch, &err);
-        sly_capture_builder_using_stack(cb, &stack, &err);
+        sly_capture_builder_set_stack(cb, &stack, &err);
         cap = NULL;
         sly_capture_builder_apply(cb, &cap, &err);
         /* Block in get() until a packet arrives; the end of the file ends the channel. */

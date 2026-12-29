@@ -203,7 +203,7 @@ int main()
                           .assign_to(packets)
                           .assign_to(artifacts)
                           .assign_to(tokens)
-                          .using_stack(stack)
+                          .set_stack(stack)
                           .apply();
 
         std::uint32_t n_artifacts = 0u;

@@ -85,7 +85,7 @@ static counts_t read_offline(sly_networks_t *pcap, uint32_t port, const char *la
     snprintf(name, sizeof name, "cap-%s", label);
     sly_capture_builder_t *cb = sly_networks_capture_port(pcap, name, port, &err);
     sly_capture_builder_assign_to(cb, ch, &err);
-    sly_capture_builder_using_stack(cb, &stack, &err);
+    sly_capture_builder_set_stack(cb, &stack, &err);
     if (filter != NULL) {
         /*
          * Portable packet filter. The builder keeps its own copy, so filter

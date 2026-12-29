@@ -197,7 +197,7 @@ int main()
         Capture cap = sim.capture("cap", sim0)
                           .assign_to(ch)
                           .assign_to(tokens)
-                          .using_stack(stack)
+                          .set_stack(stack)
                           /* Operation level: VLAN is suppressed everywhere. */
                           .disable_protocol(ProtocolId::Vlan)
                           .apply();
