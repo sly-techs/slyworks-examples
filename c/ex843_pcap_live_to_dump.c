@@ -22,7 +22,8 @@
  * --------
  * Opens a live libpcap capture on a host device and writes every captured
  * packet to a .pcap file. Usage: [iface] [out.pcap] [max_packets]. Without an
- * interface the first link-up non-loopback live port is used; the output file
+ * interface the first link-up non-loopback live port is used. An interface name
+ * selects that port when it exists, through match_if_present; the output file
  * defaults to /tmp/sly_live_capture.pcap and the limit to 10 packets. The
  * capture stops after max_packets packets or after 2 seconds, whichever comes
  * first.
@@ -48,65 +49,48 @@
 #include <sly/common/version.h>
 #include <sly/networks.h>
 #include <sly/networks/pcap.h>
+#include <sly/networks/port_filter.h>
 #include <sly/protocol/core/l2_frame_type.h>
 
 #define DEFAULT_OUT_PATH "/tmp/sly_live_capture.pcap"
 #define DEFAULT_MAX_PACKETS 10u
 #define CAPTURE_TIMEOUT_NS 2000000000LL
 
-static bool is_loopback(const char *name)
+/*
+ * Selects the live port with the port filter. An interface name given on the
+ * command line selects that port when it exists, through match_if_present;
+ * otherwise the first link-up non-loopback live port is used, then the first
+ * link-up live port, then the first port.
+ */
+static bool select_port(sly_networks_t *pcap, const char *device, uint32_t *port, char *name,
+                        size_t name_size, sly_error_info_t *err)
 {
-    return strcmp(name, "lo") == 0 || strcmp(name, "lo0") == 0;
-}
-
-/* Prefers a link-up non-loopback live port, then any link-up live port, then the first port. */
-static bool select_port(sly_networks_t *pcap, uint32_t *port, char *name, size_t name_size,
-                        sly_error_info_t *err)
-{
-    uint32_t count = sly_networks_port_count(pcap);
-    int live_up = -1;
-    for (uint32_t i = 0; i < count; i++) {
-        sly_port_info_t pi;
-        pi.struct_size = sizeof pi;
-        if (sly_networks_port_info(pcap, i, &pi, err) != SLY_OK) {
-            continue;
-        }
-        bool live = (pi.flags & SLY_PCAP_PORT_F_OFFLINE) == 0u;
-        if (live && pi.link_up && !is_loopback(pi.name)) {
-            *port = i;
-            snprintf(name, name_size, "%s", pi.name);
-            return true;
-        }
-        if (live && pi.link_up && live_up < 0) {
-            live_up = (int)i;
-        }
-    }
-    int pick = live_up >= 0 ? live_up : (count > 0u ? 0 : -1);
-    if (pick < 0) {
-        return false;
-    }
+    const uint32_t not_loopback_or_offline = SLY_PORT_F_LOOPBACK | SLY_PCAP_PORT_F_OFFLINE;
+    sly_port_filter_t f;
     sly_port_info_t pi;
-    pi.struct_size = sizeof pi;
-    if (sly_networks_port_info(pcap, (uint32_t)pick, &pi, err) != SLY_OK) {
-        return false;
+
+    sly_port_filter_init(&f);
+    sly_port_filter_set_match_if_present(&f, device);
+    sly_port_filter_set_l2_type(&f, SLY_L2_FRAME_ETHERNET);
+    sly_port_filter_set_link_state(&f, SLY_PORT_LINK_UP);
+    sly_port_filter_set_flags(&f, not_loopback_or_offline, 0u);
+    if (sly_networks_ports_filtered(pcap, &f, &pi, 1u) == 0u) {
+        sly_port_filter_init(&f);
+        sly_port_filter_set_match_if_present(&f, device);
+        sly_port_filter_set_link_state(&f, SLY_PORT_LINK_UP);
+        sly_port_filter_set_flags(&f, SLY_PCAP_PORT_F_OFFLINE, 0u);
+        if (sly_networks_ports_filtered(pcap, &f, &pi, 1u) == 0u) {
+            sly_port_filter_init(&f);
+            sly_port_filter_set_match_if_present(&f, device);
+            if (sly_networks_ports_filtered(pcap, &f, &pi, 1u) == 0u) {
+                return false;
+            }
+        }
     }
-    *port = (uint32_t)pick;
+    (void)err;
+    *port = pi.port_id;
     snprintf(name, name_size, "%s", pi.name);
     return true;
-}
-
-static bool find_port(sly_networks_t *pcap, const char *iface, uint32_t *port, sly_error_info_t *err)
-{
-    uint32_t count = sly_networks_port_count(pcap);
-    for (uint32_t i = 0; i < count; i++) {
-        sly_port_info_t pi;
-        pi.struct_size = sizeof pi;
-        if (sly_networks_port_info(pcap, i, &pi, err) == SLY_OK && strcmp(pi.name, iface) == 0) {
-            *port = i;
-            return true;
-        }
-    }
-    return false;
 }
 
 int main(int argc, char **argv)
@@ -139,14 +123,8 @@ int main(int argc, char **argv)
 
     uint32_t port = 0u;
     char iface[SLY_PORT_NAME_MAX];
-    if (argc > 1) {
-        snprintf(iface, sizeof iface, "%s", argv[1]);
-        if (!find_port(pcap, iface, &port, &err)) {
-            fprintf(stderr, "no libpcap device named '%s'\n", iface);
-            sly_networks_close(pcap);
-            return 1;
-        }
-    } else if (!select_port(pcap, &port, iface, sizeof iface, &err)) {
+    const char *device = argc > 1 ? argv[1] : NULL;
+    if (!select_port(pcap, device, &port, iface, sizeof iface, &err)) {
         printf("no libpcap capture devices found on this host\n");
         sly_networks_close(pcap);
         return 0;

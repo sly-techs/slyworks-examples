@@ -45,6 +45,8 @@
 #include <cstdint>
 #include <cstdlib>
 #include <iostream>
+#include <optional>
+#include <string_view>
 #include <string>
 
 #include <sly/networks/napatech.hpp>
@@ -55,13 +57,15 @@ int main(int argc, char **argv)
     using sly::networks::Capture;
     using sly::networks::Packet;
     using sly::networks::PacketChannel;
+    using sly::networks::PortFilter;
+    using sly::networks::PortInfo;
     using sly::networks::napatech::NapatechSettings;
     using sly::networks::napatech::NapatechWorks;
     using sly::protocol::tcpip::Ip4;
     using sly::protocol::tcpip::Tcp;
     using sly::protocol::tcpip::Udp;
 
-    const std::string port = argc > 1 ? argv[1] : "nt4";
+    const std::string_view device = argc > 1 ? std::string_view(argv[1]) : std::string_view();
     const std::uint32_t count = argc > 2 ? static_cast<std::uint32_t>(std::strtoul(argv[2], nullptr, 10)) : 10u;
 
     NapatechSettings settings;
@@ -69,6 +73,14 @@ int main(int argc, char **argv)
 
     try {
         NapatechWorks session("ex872", settings);
+
+        /*
+         * A port name given on the command line selects that port when it
+         * exists, through match_if_present; otherwise the default port nt4 is used.
+         */
+        const PortFilter filter = PortFilter::match_if_present(device) && PortFilter::names({"nt4"});
+        const std::optional<PortInfo> chosen = session.port(filter);
+        const std::string port = chosen ? std::string(chosen->name()) : std::string("nt4");
 
         PacketChannel rx = session.packet_channel("rx");
         Capture cap = session.capture("cap", port.c_str()).assign_to(rx).apply();

@@ -53,6 +53,7 @@
 #include <sly/networks/napatech.h>
 #include <sly/networks/runtime.h>
 #include <sly/networks/settings.h>
+#include <sly/networks/port_filter.h>
 #include <sly/networks/works.h>
 #include <sly/protocol/core/address/ip4_address.h>
 #include <sly/protocol/core/packet.h>
@@ -62,7 +63,7 @@
 
 int main(int argc, char **argv)
 {
-    const char *port = argc > 1 ? argv[1] : "nt4";
+    const char *device = argc > 1 ? argv[1] : NULL;
     uint32_t count = argc > 2 ? (uint32_t)strtoul(argv[2], NULL, 10) : 10u;
 
     sly_napatech_settings_t settings;
@@ -76,6 +77,22 @@ int main(int argc, char **argv)
         fprintf(stderr, "ex872: cannot open Napatech session: %s\n", info.message);
         return 1;
     }
+
+    /*
+     * A port name given on the command line selects that port when it exists,
+     * through match_if_present; otherwise the default port nt4 is used.
+     */
+    sly_port_filter_t filter;
+    sly_port_info_t pi;
+    sly_port_filter_init(&filter);
+    sly_port_filter_set_match_if_present(&filter, device);
+    sly_port_filter_set_name(&filter, "nt4");
+    if (sly_networks_ports_filtered(w, &filter, &pi, 1u) == 0u) {
+        fprintf(stderr, "ex872: no Napatech port to capture on\n");
+        sly_networks_close(w);
+        return 1;
+    }
+    const char *port = pi.name;
 
     int rc = 1;
     sly_capture_t *cap = NULL;

@@ -23,7 +23,9 @@
  * Opens a live libpcap capture on a host device and writes every captured
  * packet to a .pcap file with PcapDump::write(pkt). Usage:
  * [iface] [out.pcap] [max_packets]. Without an interface the first link-up
- * non-loopback live port is used, selected with PortFilter; the output file
+ * non-loopback live port is used, selected with PortFilter. An interface name
+ * given as the first argument selects that port when it exists, through
+ * PortFilter::match_if_present(); the output file
  * defaults to /tmp/sly_live_capture.pcap and the limit to 10 packets. The capture
  * stops after max_packets packets or after 2 seconds, whichever comes first.
  *
@@ -62,16 +64,17 @@ constexpr std::uint32_t DEFAULT_MAX_PACKETS = 10u;
  * non-loopback live port, then the first link-up live port, then the first
  * port.
  */
-std::optional<SystemPort> select_default_port(PcapWorks &pcap)
+std::optional<SystemPort> select_default_port(PcapWorks &pcap, std::string_view device)
 {
+    const PortFilter named = PortFilter::match_if_present(device);
     const PortFilter live = PortFilter::all().with_flags(SLY_PCAP_PORT_F_OFFLINE).negate();
-    if (auto port = pcap.system_port(PortFilter::ethernet().up().not_loopback() && live)) {
+    if (auto port = pcap.system_port(named && PortFilter::ethernet().up().not_loopback() && live)) {
         return port;
     }
-    if (auto port = pcap.system_port(live.up())) {
+    if (auto port = pcap.system_port(named && live.up())) {
         return port;
     }
-    return pcap.system_port(PortFilter::all());
+    return pcap.system_port(named && PortFilter::all());
 }
 
 } /* namespace */
@@ -96,19 +99,15 @@ int main(int argc, char **argv)
     try {
         PcapWorks pcap("pcap-live-to-dump");
 
-        std::optional<SystemPort> chosen;
-        if (argc > 1) {
-            chosen = pcap.system_port(PortFilter::matching(argv[1]));
-            if (!chosen) {
-                std::cerr << "no libpcap device named '" << argv[1] << "'\n";
-                return 1;
-            }
-        } else {
-            chosen = select_default_port(pcap);
-            if (!chosen) {
-                std::cout << "no libpcap capture devices found on this host\n";
-                return 0;
-            }
+        /*
+         * An interface name given on the command line selects that port when
+         * it exists; otherwise the default live port is used.
+         */
+        const std::string_view device = argc > 1 ? std::string_view(argv[1]) : std::string_view();
+        std::optional<SystemPort> chosen = select_default_port(pcap, device);
+        if (!chosen) {
+            std::cout << "no libpcap capture devices found on this host\n";
+            return 0;
         }
         const SystemPort &port = *chosen;
         const std::string iface(port.name());
