@@ -137,8 +137,8 @@ int main()
 
         auto in_stats = in_port.stats();
         auto out_stats = out_port.stats();
-        std::cout << "sim0: rx=" << in_stats.rx_packets << "; sim1: tx=" << out_stats.tx_packets
-                  << ", rx=" << out_stats.rx_packets << '\n';
+        std::cout << "sim0: rx=" << in_stats.rx_packets() << "; sim1: tx=" << out_stats.tx_packets()
+                  << ", rx=" << out_stats.rx_packets() << '\n';
         std::cout << "forward: " << forwarded.load() << " forwarded, " << received << " received on sim1\n";
     } catch (const std::exception &e) {
         std::cerr << "error: " << e.what() << '\n';

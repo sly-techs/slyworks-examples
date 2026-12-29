@@ -62,16 +62,16 @@ constexpr std::uint32_t DEFAULT_MAX_PACKETS = 10u;
  * non-loopback live port, then the first link-up live port, then the first
  * port.
  */
-std::optional<PortInfo> select_default_port(PcapWorks &pcap)
+std::optional<SystemPort> select_default_port(PcapWorks &pcap)
 {
     const PortFilter live = PortFilter::all().with_flags(SLY_PCAP_PORT_F_OFFLINE).negate();
-    if (auto pi = pcap.port(PortFilter::ethernet().up().not_loopback() && live)) {
-        return pi;
+    if (auto port = pcap.system_port(PortFilter::ethernet().up().not_loopback() && live)) {
+        return port;
     }
-    if (auto pi = pcap.port(live.up())) {
-        return pi;
+    if (auto port = pcap.system_port(live.up())) {
+        return port;
     }
-    return pcap.port(PortFilter::all());
+    return pcap.system_port(PortFilter::all());
 }
 
 } /* namespace */
@@ -96,9 +96,9 @@ int main(int argc, char **argv)
     try {
         PcapWorks pcap("pcap-live-to-dump");
 
-        std::optional<PortInfo> chosen;
+        std::optional<SystemPort> chosen;
         if (argc > 1) {
-            chosen = pcap.port(PortFilter::matching(argv[1]));
+            chosen = pcap.system_port(PortFilter::matching(argv[1]));
             if (!chosen) {
                 std::cerr << "no libpcap device named '" << argv[1] << "'\n";
                 return 1;
@@ -110,7 +110,7 @@ int main(int argc, char **argv)
                 return 0;
             }
         }
-        const SystemPort port(*chosen);
+        const SystemPort &port = *chosen;
         const std::string iface(port.name());
         std::cout << "live capture on '" << iface << "' (port " << port.port_id() << "), up to "
                   << max_packets << " packet(s) or 2 seconds\n";

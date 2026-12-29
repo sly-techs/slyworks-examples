@@ -118,7 +118,7 @@ int main()
         sim.await_terminated(std::chrono::seconds(5));
 
         std::cout << "basic capture: " << count << " packets, " << bytes << " bytes (rx="
-                  << sim0.stats().rx_packets << ")\n";
+                  << sim0.stats().rx_packets() << ")\n";
     } catch (const std::exception &e) {
         std::cerr << "error: " << e.what() << '\n';
         return 1;

@@ -169,8 +169,8 @@ int main(void)
     sly_networks_shutdown_after(sim, 500000000LL, &err);
     sly_networks_await_terminated(sim, -1, &err);
 
-    sly_virtual_port_stats_t stats;
-    sly_virtual_port_stats_init(&stats);
+    sly_port_stats_t stats;
+    sly_port_stats_init(&stats);
     sly_virtual_port_stats(sim0, &stats, &err);
     printf("sim0 stats: tx=%llu, rx=%llu\n",
            (unsigned long long)stats.tx_packets, (unsigned long long)stats.rx_packets);

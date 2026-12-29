@@ -213,10 +213,10 @@ int main(void)
     sly_net_scope_shutdown_after(scope, 500000000LL, &err);
     sly_net_scope_await_terminated(scope, -1, &err);
 
-    sly_virtual_port_stats_t s0;
-    sly_virtual_port_stats_t s1;
-    sly_virtual_port_stats_init(&s0);
-    sly_virtual_port_stats_init(&s1);
+    sly_port_stats_t s0;
+    sly_port_stats_t s1;
+    sly_port_stats_init(&s0);
+    sly_port_stats_init(&s1);
     sly_virtual_port_stats(vport0, &s0, &err);
     sly_virtual_port_stats(vport1, &s1, &err);
     printf("vport0: tx=%llu rx=%llu; vport1: tx=%llu rx=%llu (%llu B)\n",

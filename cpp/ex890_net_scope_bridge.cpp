@@ -147,9 +147,9 @@ int main()
 
         auto s0 = vport0.stats();
         auto s1 = vport1.stats();
-        std::cout << "vport0: tx=" << s0.tx_packets << " rx=" << s0.rx_packets
-                  << "; vport1: tx=" << s1.tx_packets << " rx=" << s1.rx_packets
-                  << " (" << s1.rx_bytes << " B)\n";
+        std::cout << "vport0: tx=" << s0.tx_packets() << " rx=" << s0.rx_packets()
+                  << "; vport1: tx=" << s1.tx_packets() << " rx=" << s1.rx_packets()
+                  << " (" << s1.rx_bytes() << " B)\n";
         std::cout << "net scope bridge: " << forwarded.load() << " forwarded, "
                   << received.load() << " received\n";
     } catch (const std::exception &e) {

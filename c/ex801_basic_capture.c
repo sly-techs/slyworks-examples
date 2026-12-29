@@ -138,8 +138,8 @@ int main(void)
     sly_networks_shutdown(sim);
     sly_networks_await_terminated(sim, 5000000000LL, &err);
 
-    sly_virtual_port_stats_t stats;
-    sly_virtual_port_stats_init(&stats);
+    sly_port_stats_t stats;
+    sly_port_stats_init(&stats);
     sly_virtual_port_stats(sim0, &stats, &err);
     sly_networks_close(sim);
 

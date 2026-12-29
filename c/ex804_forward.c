@@ -163,10 +163,10 @@ int main(void)
     sly_networks_shutdown_after(sim, 50000000LL, &err);
     sly_networks_await_terminated(sim, 5000000000LL, &err);
 
-    sly_virtual_port_stats_t in_stats;
-    sly_virtual_port_stats_t out_stats;
-    sly_virtual_port_stats_init(&in_stats);
-    sly_virtual_port_stats_init(&out_stats);
+    sly_port_stats_t in_stats;
+    sly_port_stats_t out_stats;
+    sly_port_stats_init(&in_stats);
+    sly_port_stats_init(&out_stats);
     sly_virtual_port_stats(in_port, &in_stats, &err);
     sly_virtual_port_stats(out_port, &out_stats, &err);
     printf("sim0: rx=%llu; sim1: tx=%llu, rx=%llu\n",

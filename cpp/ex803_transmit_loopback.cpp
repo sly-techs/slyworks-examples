@@ -125,7 +125,7 @@ int main()
         sim.await_terminated();
 
         auto stats = sim0.stats();
-        std::cout << "sim0 stats: tx=" << stats.tx_packets << ", rx=" << stats.rx_packets << '\n';
+        std::cout << "sim0 stats: tx=" << stats.tx_packets() << ", rx=" << stats.rx_packets() << '\n';
         std::cout << "transmit loopback: " << sent << " sent, " << received.load() << " received\n";
     } catch (const std::exception &e) {
         std::cerr << "error: " << e.what() << '\n';
