@@ -105,6 +105,41 @@ Or run one example directly:
 ./build/cpp_ex802_packet_text_format
 ```
 
+## Java Examples
+
+The `java/` directory is one Maven project with Java examples for the
+slyworks-java bindings, one for each C++ example in the SIM band `ex801`-`ex811`
+that they can support. They use the same numbers and names as the C++ examples.
+It builds against the installed slyworks-java and slypack-java 0.5.0-SNAPSHOT
+artifacts and needs Java 22 or newer. The examples use platform threads only.
+
+| Example | C++ counterpart | Description |
+| --- | --- | --- |
+| `Ex801BasicCapture` | `ex801_basic_capture` | Opens SimWorks, creates a VirtualPort, sends sample Ethernet/IPv4/TCP frames into it, reads them on the calling thread with a `PacketIterator`, and prints the dissected Ethernet, IPv4, TCP and payload fields. |
+| `Ex803TransmitLoopback` | `ex803_transmit_loopback` | Creates one RX+TX VirtualPort, fills writable buffers through a `Transmit` service, and receives the frames with a `Capture` service on the same port. |
+| `Ex804Forward` | `ex804_forward` | Connects two VirtualPorts with a `Forward` service, decrements the IPv4 TTL in a worker task, and prints the forwarded frames. |
+
+`SimFrames` builds the same sample frames as the C++ `SimFrames` builders.
+
+`ex802_packet_text_format`, `ex805_tasks_and_sessions`, `ex806_protocol_channel`,
+`ex807_packet_descriptors`, `ex810_sim_assign_hash_lcore` and
+`ex811_sim_transmit_ports` have no Java example yet, because the Java bindings do
+not expose the APIs they use: descriptor access on packets, `FrameTimingTracker`
+and `TextRenderer`, `TokenChannel`, processors and `ProtocolChannel`, and the
+`Assign`, `HashPolicy` and `lcore_range()` capture settings.
+
+The Java bindings have no `Payload` header view. `Ex801BasicCapture` takes the
+payload length from the bytes after the last recorded header, and
+`Ex803TransmitLoopback` and `Ex804Forward` read the UDP payload from the packet
+bytes after the recorded UDP header.
+
+```sh
+cd java
+mvn compile
+java --enable-native-access=ALL-UNNAMED -cp "target/classes:$(mvn -q dependency:build-classpath -Dmdep.outputFile=/dev/stdout)" \
+    com.slytechs.slyworks.examples.Ex801BasicCapture
+```
+
 ## Related Sly Techs SDK Repositories
 
 | Repository | Contents |

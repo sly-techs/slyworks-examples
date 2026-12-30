@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Sly Technologies SDK - slypcap-examples Java examples
+
+  Copyright (c) 2026 Sly Technologies Inc
+  Author: Mark Bednarczyk
+
+  SPDX-License-Identifier: Apache-2.0
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.slytechs</groupId>
+    <artifactId>slyworks-examples-java</artifactId>
+    <version>0.5.0-SNAPSHOT</version>
+
+    <name>SlyWorks Java examples</name>
+    <description>Java examples for the SlyWorks bindings.</description>
+
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+        </license>
+    </licenses>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>22</maven.compiler.release>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.slytechs</groupId>
+                <artifactId>slyworks-bom</artifactId>
+                <version>0.5.0-SNAPSHOT</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.slytechs</groupId>
+            <artifactId>slyworks-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.slytechs</groupId>
+            <artifactId>slyworks-backend-sim</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.slytechs</groupId>
+            <artifactId>slypack-protocol-tcpip</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <sourceDirectory>src</sourceDirectory>
+    </build>
+</project>

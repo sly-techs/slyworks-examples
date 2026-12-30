@@ -42,3 +42,6 @@ CHANGE-NOTE.md
 *.bak
 *.orig
 *.tgz
+
+# Maven
+target/
