@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.slytechs.slypack.protocol.core.Packet;
-import com.slytechs.slypack.protocol.tcpip.Tcpip;
 import com.slytechs.slypack.protocol.tcpip.tcp.Tcp;
 import com.slytechs.slyworks.backend.pcap.PcapDump;
 import com.slytechs.slyworks.backend.pcap.PcapSettings;
@@ -53,7 +52,6 @@ public final class Ex847PcapOfflineToDumpRewrite {
     }
 
     public static void main(String[] args) throws Exception {
-        Tcpip.isSupported();
         long pid = ProcessHandle.current().pid();
         Path inPath = Path.of("/tmp/sly_java_ex847_in_" + pid + ".pcap");
         Path outPath = Path.of("/tmp/sly_java_ex847_out_" + pid + ".pcap");

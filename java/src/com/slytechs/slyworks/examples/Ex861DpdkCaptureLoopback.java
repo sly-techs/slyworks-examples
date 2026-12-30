@@ -8,7 +8,6 @@
  */
 package com.slytechs.slyworks.examples;
 
-import java.lang.foreign.MemorySegment;
 import java.time.Duration;
 
 import com.slytechs.slypack.protocol.core.Packet;
@@ -44,7 +43,7 @@ public final class Ex861DpdkCaptureLoopback {
             for (int i = 0; i < FRAME_COUNT; i++) {
                 byte[] frame = SimFrames.udp(5000, 9000 + i, i, 64, FRAME_LENGTH, 30);
                 Packet p = txCh.get();
-                MemorySegment.copy(MemorySegment.ofArray(frame), 0, p.data(), 0, frame.length);
+                p.copyFrom(frame);
                 p.descriptor().setLength(frame.length);
                 txCh.release(p);
             }

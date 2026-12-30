@@ -20,8 +20,6 @@
  */
 package com.slytechs.slyworks.examples;
 
-import java.lang.foreign.MemorySegment;
-import java.lang.foreign.ValueLayout;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -84,7 +82,7 @@ public final class Ex811SimTransmitPorts {
                 for (int i = 0; i < PACKET_COUNT; i++) {
                     Packet pkt = ch.get();
                     byte[] frame = SimFrames.udp(6000, 6001, i, 64, FRAME_LENGTH, 30);
-                    MemorySegment.copy(frame, 0, pkt.data(), ValueLayout.JAVA_BYTE, 0, frame.length);
+                    pkt.copyFrom(frame);
                     pkt.descriptor().setLength(frame.length);
 
                     if (i < PACKETS_PER_PORT) {

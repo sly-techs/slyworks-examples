@@ -8,12 +8,10 @@
  */
 package com.slytechs.slyworks.examples;
 
-import java.lang.foreign.MemorySegment;
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.slytechs.slypack.protocol.core.Packet;
-import com.slytechs.slypack.protocol.tcpip.Tcpip;
 import com.slytechs.slypack.protocol.tcpip.ip.Ip4;
 import com.slytechs.slypack.protocol.tcpip.udp.Udp;
 import com.slytechs.slyworks.backend.dpdk.DpdkSettings;
@@ -39,8 +37,6 @@ public final class Ex890NetScopeBridge {
     private static final int FRAME_LENGTH = 60;
 
     public static void main(String[] args) throws InterruptedException {
-        Tcpip.isSupported();
-
         DpdkSettings dpdkSettings = new DpdkSettings()
                 .noHuge(true)
                 .noPci(true)
@@ -76,7 +72,7 @@ public final class Ex890NetScopeBridge {
                     Packet p = ch.get();
                     int seq = forwarded.getAndIncrement();
                     byte[] frame = SimFrames.udp(6000, 6001, seq, 64, FRAME_LENGTH, 30);
-                    MemorySegment.copy(MemorySegment.ofArray(frame), 0, p.data(), 0, frame.length);
+                    p.copyFrom(frame);
                     p.descriptor().setLength(frame.length);
                     ch.release(p);
                 }

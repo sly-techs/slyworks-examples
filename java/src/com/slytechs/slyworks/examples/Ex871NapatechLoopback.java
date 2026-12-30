@@ -8,11 +8,9 @@
  */
 package com.slytechs.slyworks.examples;
 
-import java.lang.foreign.MemorySegment;
 import java.time.Duration;
 
 import com.slytechs.slypack.protocol.core.Packet;
-import com.slytechs.slypack.protocol.tcpip.Tcpip;
 import com.slytechs.slypack.protocol.tcpip.ip.Ip4;
 import com.slytechs.slypack.protocol.tcpip.udp.Udp;
 import com.slytechs.slyworks.backend.napatech.NapatechSettings;
@@ -29,7 +27,6 @@ public final class Ex871NapatechLoopback {
     private static final int FRAME_COUNT = 4;
 
     public static void main(String[] args) {
-        Tcpip.isSupported();
         String txPort = args.length > 0 ? args[0] : "nt0";
         String rxPort = args.length > 1 ? args[1] : "nt4";
 
@@ -45,7 +42,7 @@ public final class Ex871NapatechLoopback {
             for (int i = 0; i < FRAME_COUNT; i++) {
                 byte[] frame = SimFrames.udp(5000, 9000 + i, i, 64, 64, 30);
                 Packet p = txCh.get();
-                MemorySegment.copy(MemorySegment.ofArray(frame), 0, p.data(), 0, frame.length);
+                p.copyFrom(frame);
                 p.descriptor().setLength(frame.length);
                 txCh.release(p);
             }

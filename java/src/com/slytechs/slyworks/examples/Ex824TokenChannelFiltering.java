@@ -17,7 +17,6 @@ import com.slytechs.slypack.protocol.core.Packet;
 import com.slytechs.slypack.protocol.core.ProtocolId;
 import com.slytechs.slypack.protocol.core.TokenMask;
 import com.slytechs.slypack.protocol.core.stack.ProtocolStack;
-import com.slytechs.slypack.protocol.tcpip.Tcpip;
 import com.slytechs.slyworks.backend.sim.SimSettings;
 import com.slytechs.slyworks.backend.sim.SimWorks;
 import com.slytechs.slyworks.core.Capture;
@@ -88,7 +87,6 @@ public final class Ex824TokenChannelFiltering {
     }
 
     public static void main(String[] args) throws InterruptedException {
-        Tcpip.isSupported();
         System.out.println("token channel filtering:");
 
         try (SimWorks sim = new SimWorks("token-filtering",

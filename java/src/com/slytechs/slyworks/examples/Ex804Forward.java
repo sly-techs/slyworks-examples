@@ -96,7 +96,7 @@ public final class Ex804Forward {
                     System.err.println("no forwarded frame on sim1");
                     break;
                 }
-                                received++;
+                received++;
                 if (p.hasHeader(ip4) && p.hasHeader(udp)) {
                     udp.payload(payload);
                     StringBuilder line = new StringBuilder();
@@ -105,7 +105,7 @@ public final class Ex804Forward {
                             .append(udp.srcPort()).append(" -> ").append(udp.dstPort());
                     if (payload.length() > 0) {
                         line.append(", sequence byte ")
-                                .append(payload.data().get(java.lang.foreign.ValueLayout.JAVA_BYTE, 0) & 0xff);
+                                .append(payload.byteAt(0));
                     }
                     System.out.println(line);
                 }

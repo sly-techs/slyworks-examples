@@ -8,12 +8,10 @@
  */
 package com.slytechs.slyworks.examples;
 
-import java.lang.foreign.MemorySegment;
 import java.time.Duration;
 import java.util.List;
 
 import com.slytechs.slypack.protocol.core.Packet;
-import com.slytechs.slypack.protocol.tcpip.Tcpip;
 import com.slytechs.slypack.protocol.tcpip.ip.Ip4;
 import com.slytechs.slypack.protocol.tcpip.udp.Udp;
 import com.slytechs.slyworks.backend.dpdk.DpdkSettings;
@@ -34,7 +32,6 @@ public final class Ex862DpdkLiveCapture {
     private static final int FRAME_LENGTH = 64;
 
     public static void main(String[] args) {
-        Tcpip.isSupported();
         boolean live = false;
         for (String a : args) {
             if ("--live".equals(a)) {
@@ -64,7 +61,7 @@ public final class Ex862DpdkLiveCapture {
                 for (int i = 0; i < FRAME_COUNT; i++) {
                     byte[] frame = SimFrames.udp(5000 + i, 9000 + i, i, 64, FRAME_LENGTH, 30);
                     Packet p = txCh.get();
-                    MemorySegment.copy(MemorySegment.ofArray(frame), 0, p.data(), 0, frame.length);
+                    p.copyFrom(frame);
                     p.descriptor().setLength(frame.length);
                     txCh.release(p);
                 }

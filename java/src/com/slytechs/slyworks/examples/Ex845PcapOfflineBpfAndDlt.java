@@ -17,7 +17,6 @@ import java.util.List;
 import com.slytechs.slypack.protocol.core.Packet;
 import com.slytechs.slypack.protocol.core.filter.PacketFilter;
 import com.slytechs.slypack.protocol.core.stack.ProtocolStack;
-import com.slytechs.slypack.protocol.tcpip.Tcpip;
 import com.slytechs.slypack.protocol.tcpip.tcp.Tcp;
 import com.slytechs.slypack.protocol.tcpip.udp.Udp;
 import com.slytechs.slyworks.backend.pcap.PcapDump;
@@ -78,7 +77,6 @@ public final class Ex845PcapOfflineBpfAndDlt {
     }
 
     public static void main(String[] args) throws Exception {
-        Tcpip.isSupported();
         Path path = Path.of("/tmp/sly_java_ex845_" + ProcessHandle.current().pid() + ".pcap");
         try {
             List<byte[]> frames = List.of(

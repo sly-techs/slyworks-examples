@@ -15,9 +15,7 @@ import com.slytechs.slypack.protocol.core.Packet;
 import com.slytechs.slypack.protocol.core.descriptor.DescriptorType;
 import com.slytechs.slypack.protocol.core.stack.DissectorRegistry;
 import com.slytechs.slypack.protocol.core.stack.ProtocolStack;
-import com.slytechs.slypack.protocol.infra.Infra;
 import com.slytechs.slypack.protocol.infra.dns.Dns;
-import com.slytechs.slypack.protocol.tcpip.Tcpip;
 import com.slytechs.slypack.protocol.tcpip.ethernet.Ethernet;
 import com.slytechs.slypack.protocol.tcpip.ethernet.Vlan;
 import com.slytechs.slypack.protocol.tcpip.ip.Ip4;
@@ -25,7 +23,6 @@ import com.slytechs.slypack.protocol.tcpip.ip.Ip6;
 import com.slytechs.slypack.protocol.tcpip.tcp.Tcp;
 import com.slytechs.slypack.protocol.tcpip.udp.Udp;
 import com.slytechs.slypack.protocol.tcpip.vxlan.Vxlan;
-import com.slytechs.slypack.protocol.web.Web;
 import com.slytechs.slypack.protocol.web.http.Http;
 import com.slytechs.slypack.protocol.web.tls.Tls;
 import com.slytechs.slyworks.backend.sim.SimSettings;
@@ -213,10 +210,6 @@ public final class Ex821ProtocolStackModes {
     }
 
     public static void main(String[] args) {
-        Tcpip.isSupported();
-        Infra.isSupported();
-        Web.isSupported();
-
         String[] labels = {
             "setStack(fast=false)",
             "setStack(fast=true)",

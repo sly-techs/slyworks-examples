@@ -22,8 +22,6 @@
  */
 package com.slytechs.slyworks.examples;
 
-import java.lang.foreign.MemorySegment;
-import java.lang.foreign.ValueLayout;
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -83,7 +81,7 @@ public final class Ex803TransmitLoopback {
                         line.append(", UDP ").append(udp.srcPort()).append(" -> ").append(udp.dstPort());
                         if (payload.length() > 0) {
                             line.append(", sequence byte ")
-                                    .append(payload.data().get(ValueLayout.JAVA_BYTE, 0) & 0xff);
+                                    .append(payload.byteAt(0));
                         }
                     }
                     line.append(')');
@@ -99,7 +97,7 @@ public final class Ex803TransmitLoopback {
             for (int i = 0; i < FRAME_COUNT; i++) {
                 byte[] frame = SimFrames.udp(6000, 6001, i, 64, FRAME_LENGTH, 30);
                 Packet tx = txChannel.get();
-                MemorySegment.copy(frame, 0, tx.data(), ValueLayout.JAVA_BYTE, 0, frame.length);
+                tx.copyFrom(frame);
                 txChannel.setPacketLength(tx, frame.length);
                 txChannel.release(tx);
                 sent++;

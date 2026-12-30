@@ -8,8 +8,6 @@
  */
 package com.slytechs.slyworks.examples;
 
-import java.lang.foreign.MemorySegment;
-import java.lang.foreign.ValueLayout;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
@@ -20,11 +18,10 @@ import com.slytechs.slypack.protocol.core.stack.DispatchDecision;
 import com.slytechs.slypack.protocol.core.stack.DispatchResolver;
 import com.slytechs.slypack.protocol.core.stack.PortTable;
 import com.slytechs.slypack.protocol.core.stack.PortTransport;
+import com.slytechs.slypack.protocol.core.stack.ProtocolDissectFn;
 import com.slytechs.slypack.protocol.core.stack.ProtocolStack;
-import com.slytechs.slypack.protocol.infra.Infra;
 import com.slytechs.slypack.protocol.infra.dns.Dns;
-import com.slytechs.slypack.protocol.tcpip.Tcpip;
-import com.slytechs.slypack.protocol.web.Web;
+import com.slytechs.slypack.protocol.tcpip.ip.Ip4;
 import com.slytechs.slypack.protocol.web.http.Http;
 import com.slytechs.slyworks.backend.sim.SimSettings;
 import com.slytechs.slyworks.backend.sim.SimWorks;
@@ -74,10 +71,6 @@ public final class Ex823DispatchTablesAndResolver {
     }
 
     public static void main(String[] args) {
-        Tcpip.isSupported();
-        Infra.isSupported();
-        Web.isSupported();
-
         System.out.println("dispatch tables and resolver:");
 
         byte[] dnsCustom = SimFrames.dns(49153, CUSTOM_DNS_PORT, "example.com", -1);
@@ -92,17 +85,20 @@ public final class Ex823DispatchTablesAndResolver {
 
         try (NetScope scope = new NetScope("dispatch-scope");
              PortTable subnetPorts = scope.dissectorRegistry().portTable()) {
-            MemorySegment dnsHandler = subnetPorts.find(PortTransport.UDP, 53);
+            ProtocolDissectFn dnsHandler = subnetPorts.find(PortTransport.UDP, 53);
             subnetPorts.registerPort(PortTransport.UDP, CUSTOM_DNS_PORT, dnsHandler, ProtocolId.DNS);
             System.out.println("port table entries: " + subnetPorts.count());
 
+            /* Header view reused for every packet the resolver sees. */
+            Ip4 ip4 = new Ip4();
             DispatchResolver resolver = ctx -> {
-                if (!ctx.isValid() || ctx.ipVersion() != 4 || ctx.l3Offset() + 20 > ctx.packetLength()) {
+                if (!ctx.isValid() || ctx.ipVersion() != 4 || !ctx.bind(ip4)) {
                     return DispatchDecision.useDefault();
                 }
-                int b0 = ctx.data().get(ValueLayout.JAVA_BYTE, ctx.l3Offset() + 12) & 0xff;
-                int b1 = ctx.data().get(ValueLayout.JAVA_BYTE, ctx.l3Offset() + 13) & 0xff;
-                int b2 = ctx.data().get(ValueLayout.JAVA_BYTE, ctx.l3Offset() + 14) & 0xff;
+                long src = ip4.srcRaw();
+                int b0 = (int) (src >>> 24);
+                int b1 = (int) ((src >>> 16) & 0xff);
+                int b2 = (int) ((src >>> 8) & 0xff);
                 if (b0 == 192 && b1 == 168 && b2 == 1) {
                     return DispatchDecision.overrideWith(ProtocolId.PAYLOAD);
                 }

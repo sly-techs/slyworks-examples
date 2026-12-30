@@ -12,7 +12,6 @@ import java.time.Duration;
 import java.util.List;
 
 import com.slytechs.slypack.protocol.core.Packet;
-import com.slytechs.slypack.protocol.tcpip.Tcpip;
 import com.slytechs.slypack.protocol.tcpip.ip.Ip4;
 import com.slytechs.slypack.protocol.tcpip.tcp.Tcp;
 import com.slytechs.slypack.protocol.tcpip.udp.Udp;
@@ -29,7 +28,6 @@ import com.slytechs.slyworks.core.PortInfo;
 public final class Ex872NapatechLiveCapture {
 
     public static void main(String[] args) {
-        Tcpip.isSupported();
         String device = args.length > 0 ? args[0] : "nt4";
         int count = args.length > 1 ? Integer.parseInt(args[1]) : 10;
 

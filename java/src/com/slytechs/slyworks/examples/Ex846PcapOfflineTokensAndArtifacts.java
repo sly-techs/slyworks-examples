@@ -20,7 +20,6 @@ import com.slytechs.slypack.protocol.core.Packet;
 import com.slytechs.slypack.protocol.core.ProtocolId;
 import com.slytechs.slypack.protocol.core.TokenMask;
 import com.slytechs.slypack.protocol.core.stack.ProtocolStack;
-import com.slytechs.slypack.protocol.tcpip.Tcpip;
 import com.slytechs.slypack.protocol.tcpip.tcp.Tcp;
 import com.slytechs.slypack.protocol.tcpip.udp.Udp;
 import com.slytechs.slyworks.backend.pcap.PcapDump;
@@ -91,7 +90,6 @@ public final class Ex846PcapOfflineTokensAndArtifacts {
     }
 
     public static void main(String[] args) throws Exception {
-        Tcpip.isSupported();
         Path path = Path.of("/tmp/sly_java_ex846_" + ProcessHandle.current().pid() + ".pcap");
         try {
             List<byte[]> frames = List.of(

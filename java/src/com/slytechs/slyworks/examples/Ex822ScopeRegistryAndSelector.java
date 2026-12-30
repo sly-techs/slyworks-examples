@@ -15,10 +15,7 @@ import com.slytechs.slypack.protocol.core.ProtocolId;
 import com.slytechs.slypack.protocol.core.descriptor.DescriptorType;
 import com.slytechs.slypack.protocol.core.stack.DissectorRegistry;
 import com.slytechs.slypack.protocol.core.stack.ProtocolSelector;
-import com.slytechs.slypack.protocol.infra.Infra;
 import com.slytechs.slypack.protocol.infra.dns.Dns;
-import com.slytechs.slypack.protocol.tcpip.Tcpip;
-import com.slytechs.slypack.protocol.web.Web;
 import com.slytechs.slypack.protocol.web.http.Http;
 import com.slytechs.slyworks.backend.sim.SimSettings;
 import com.slytechs.slyworks.backend.sim.SimWorks;
@@ -34,10 +31,6 @@ import com.slytechs.slyworks.core.VirtualPort;
 public final class Ex822ScopeRegistryAndSelector {
 
     public static void main(String[] args) {
-        Tcpip.isSupported();
-        Infra.isSupported();
-        Web.isSupported();
-
         System.out.println("scope registry and selector:");
         try (NetScope scope = new NetScope("scope-registry")) {
             DissectorRegistry reg = scope.dissectorRegistry();
