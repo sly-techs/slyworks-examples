@@ -74,6 +74,9 @@ public final class Ex802PacketTextFormat {
             executor.fork("renderer", channel, (task, ch) -> {
                 while (ch.isActive()) {
                     Packet p = ch.get();
+                    if (p == null) {
+                        break;
+                    }
                     int idx = rendered.get() + 1;
 
                     p.descriptor().setTimestamp(base.plus(Duration.ofMillis((idx - 1L) * 10L)));

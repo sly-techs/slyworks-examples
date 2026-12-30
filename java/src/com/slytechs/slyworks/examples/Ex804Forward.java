@@ -26,7 +26,6 @@ import java.time.Duration;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import com.slytechs.foreign.ForeignException;
 import com.slytechs.slypack.protocol.core.Packet;
 import com.slytechs.slypack.protocol.core.payload.Payload;
 import com.slytechs.slypack.protocol.tcpip.ip.Ip4;
@@ -73,10 +72,8 @@ public final class Ex804Forward {
 
             executor.fork("forwarder", fwdChannel, (task, ch) -> {
                 while (ch.isActive()) {
-                    Packet p;
-                    try {
-                        p = ch.get();
-                    } catch (ForeignException e) {
+                    Packet p = ch.get();
+                    if (p == null) {
                         break; /* the channel shut down */
                     }
                     if (p.hasHeader(forwardIp4) && forwardIp4.ttl() > 0) {

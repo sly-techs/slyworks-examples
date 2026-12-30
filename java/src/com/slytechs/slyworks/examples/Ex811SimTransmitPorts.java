@@ -110,6 +110,9 @@ public final class Ex811SimTransmitPorts {
                     executor.fork("rx-worker", rxChs.get(p), (task, ch) -> {
                         while (ch.isActive()) {
                             Packet pkt = ch.get();
+                            if (pkt == null) {
+                                break;
+                            }
                             captured[idx].incrementAndGet();
                             ch.release(pkt);
                         }

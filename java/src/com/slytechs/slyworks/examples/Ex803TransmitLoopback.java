@@ -27,7 +27,6 @@ import java.lang.foreign.ValueLayout;
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import com.slytechs.foreign.ForeignException;
 import com.slytechs.slypack.protocol.core.Packet;
 import com.slytechs.slypack.protocol.core.payload.Payload;
 import com.slytechs.slypack.protocol.tcpip.udp.Udp;
@@ -72,10 +71,8 @@ public final class Ex803TransmitLoopback {
 
             executor.fork("receiver", rxChannel, (task, ch) -> {
                 while (ch.isActive()) {
-                    Packet p;
-                    try {
-                        p = ch.get();
-                    } catch (ForeignException e) {
+                    Packet p = ch.get();
+                    if (p == null) {
                         break; /* the channel shut down */
                     }
                     int seq = received.get();
