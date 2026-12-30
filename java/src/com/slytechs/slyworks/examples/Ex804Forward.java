@@ -28,6 +28,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import com.slytechs.foreign.ForeignException;
 import com.slytechs.slypack.protocol.core.Packet;
+import com.slytechs.slypack.protocol.core.payload.Payload;
 import com.slytechs.slypack.protocol.tcpip.ip.Ip4;
 import com.slytechs.slypack.protocol.tcpip.udp.Udp;
 import com.slytechs.slyworks.backend.sim.SimSettings;
@@ -51,6 +52,7 @@ public final class Ex804Forward {
             Ip4 forwardIp4 = new Ip4();
             Ip4 ip4 = new Ip4();
             Udp udp = new Udp();
+            Payload payload = new Payload();
 
             /* 1. Open SimWorks with the packet dissector enabled and create input/output VirtualPorts. */
             try (SimSettings settings = new SimSettings()) {
@@ -101,15 +103,15 @@ public final class Ex804Forward {
                         }
                         Packet p = got.get();
                         received++;
-                        int payloadOffset = Ex803TransmitLoopback.udpPayloadOffset(p, udp);
-                        if (p.hasHeader(ip4) && p.hasHeader(udp) && payloadOffset >= 0) {
+                        if (p.hasHeader(ip4) && p.hasHeader(udp)) {
+                            udp.payload(payload);
                             StringBuilder line = new StringBuilder();
                             line.append("forwarded frame ").append(received).append(": ").append(p.length())
                                     .append(" bytes, ttl=").append(ip4.ttl()).append(", UDP ")
                                     .append(udp.srcPort()).append(" -> ").append(udp.dstPort());
-                            if (p.length() > payloadOffset) {
+                            if (payload.length() > 0) {
                                 line.append(", sequence byte ")
-                                        .append(p.data().get(java.lang.foreign.ValueLayout.JAVA_BYTE, payloadOffset) & 0xff);
+                                        .append(payload.data().get(java.lang.foreign.ValueLayout.JAVA_BYTE, 0) & 0xff);
                             }
                             System.out.println(line);
                         }

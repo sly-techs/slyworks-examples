@@ -108,30 +108,24 @@ Or run one example directly:
 ## Java Examples
 
 The `java/` directory is one Maven project with Java examples for the
-slyworks-java bindings, one for each C++ example in the SIM band `ex801`-`ex811`
-that they can support. They use the same numbers and names as the C++ examples.
+slyworks-java bindings, covering all nine C++ examples in the SIM band
+`ex801`-`ex811`. They use the same numbers and names as the C++ examples.
 It builds against the installed slyworks-java and slypack-java 0.5.0-SNAPSHOT
 artifacts and needs Java 22 or newer. The examples use platform threads only.
 
 | Example | C++ counterpart | Description |
 | --- | --- | --- |
-| `Ex801BasicCapture` | `ex801_basic_capture` | Opens SimWorks, creates a VirtualPort, sends sample Ethernet/IPv4/TCP frames into it, reads them on the calling thread with a `PacketIterator`, and prints the dissected Ethernet, IPv4, TCP and payload fields. |
+| `Ex801BasicCapture` | `ex801_basic_capture` | Opens SimWorks, creates a VirtualPort, sends sample Ethernet/IPv4/TCP frames into it, reads them on the calling thread with a `PacketIterator`, and prints the dissected Ethernet, IPv4, TCP and `Payload` fields. |
+| `Ex802PacketTextFormat` | `ex802_packet_text_format` | Captures three frames with TYPE2 descriptors and renders them at SUMMARY, HIGH, and DEBUG detail levels using `TextRenderer`, `Contexts`, and `FrameTimingTracker`. |
 | `Ex803TransmitLoopback` | `ex803_transmit_loopback` | Creates one RX+TX VirtualPort, fills writable buffers through a `Transmit` service, and receives the frames with a `Capture` service on the same port. |
 | `Ex804Forward` | `ex804_forward` | Connects two VirtualPorts with a `Forward` service, decrements the IPv4 TTL in a worker task, and prints the forwarded frames. |
+| `Ex805TasksAndSessions` | `ex805_tasks_and_sessions` | Demonstrates `TaskExecutor`, `TaskGroup`, `TokenChannel`, and live session tree rendering via `renderTree()`. |
+| `Ex806ProtocolChannel` | `ex806_protocol_channel` | Demonstrates a custom `PacketProcessor` on a `PacketChannel` and a custom `ProtocolProcessor` emitting `ProtocolArtifact` summaries on a `ProtocolChannel`. |
+| `Ex807PacketDescriptors` | `ex807_packet_descriptors` | Attaches a `Type2Descriptor` to a captured packet, records headers via `PacketDescriptor`, binds header and `Payload` views, rebuilds the header list, and sets TX routing fields. |
+| `Ex810SimAssignHashLcore` | `ex810_sim_assign_hash_lcore` | Distributes 160 bidirectional TCP flows across 4 channels using a symmetric 5-tuple Toeplitz `HashPolicy` and routes non-TCP traffic to a 5th channel via `Assign` rules with worker lcore pinning. |
+| `Ex811SimTransmitPorts` | `ex811_sim_transmit_ports` | Transmits 25 packets from one TX channel across two SIM ports using per-packet `setTxPort()` and `setTxIgnore()` descriptor fields. |
 
 `SimFrames` builds the same sample frames as the C++ `SimFrames` builders.
-
-`ex802_packet_text_format`, `ex805_tasks_and_sessions`, `ex806_protocol_channel`,
-`ex807_packet_descriptors`, `ex810_sim_assign_hash_lcore` and
-`ex811_sim_transmit_ports` have no Java example yet, because the Java bindings do
-not expose the APIs they use: descriptor access on packets, `FrameTimingTracker`
-and `TextRenderer`, `TokenChannel`, processors and `ProtocolChannel`, and the
-`Assign`, `HashPolicy` and `lcore_range()` capture settings.
-
-The Java bindings have no `Payload` header view. `Ex801BasicCapture` takes the
-payload length from the bytes after the last recorded header, and
-`Ex803TransmitLoopback` and `Ex804Forward` read the UDP payload from the packet
-bytes after the recorded UDP header.
 
 ```sh
 cd java

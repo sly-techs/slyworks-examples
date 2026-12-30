@@ -29,7 +29,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import com.slytechs.foreign.ForeignException;
 import com.slytechs.slypack.protocol.core.Packet;
-import com.slytechs.slypack.protocol.core.header.HeaderEntry;
+import com.slytechs.slypack.protocol.core.payload.Payload;
 import com.slytechs.slypack.protocol.tcpip.udp.Udp;
 import com.slytechs.slyworks.backend.sim.SimSettings;
 import com.slytechs.slyworks.backend.sim.SimWorks;
@@ -52,6 +52,7 @@ public final class Ex803TransmitLoopback {
         try {
             /* Header objects are reusable and load the protocol dissectors, so they are created once, before frames arrive. */
             Udp udp = new Udp();
+            Payload payload = new Payload();
 
             /* 1. Open SimWorks with the packet dissector enabled and create an RX+TX VirtualPort. */
             try (SimSettings settings = new SimSettings()) {
@@ -81,11 +82,13 @@ public final class Ex803TransmitLoopback {
                             int seq = received.get();
                             StringBuilder line = new StringBuilder();
                             line.append("received frame ").append(seq).append(" (").append(p.length()).append(" bytes");
-                            int payloadOffset = udpPayloadOffset(p, udp);
-                            if (p.hasHeader(udp) && payloadOffset >= 0 && p.length() > payloadOffset) {
-                                line.append(", UDP ").append(udp.srcPort()).append(" -> ").append(udp.dstPort())
-                                        .append(", sequence byte ")
-                                        .append(p.data().get(ValueLayout.JAVA_BYTE, payloadOffset) & 0xff);
+                            if (p.hasHeader(udp)) {
+                                udp.payload(payload);
+                                line.append(", UDP ").append(udp.srcPort()).append(" -> ").append(udp.dstPort());
+                                if (payload.length() > 0) {
+                                    line.append(", sequence byte ")
+                                            .append(payload.data().get(ValueLayout.JAVA_BYTE, 0) & 0xff);
+                                }
                             }
                             line.append(')');
                             System.out.println(line);
@@ -123,9 +126,4 @@ public final class Ex803TransmitLoopback {
         }
     }
 
-    /** Offset of the UDP payload, or -1 when no UDP header is recorded. */
-    static int udpPayloadOffset(Packet p, Udp udp) {
-        HeaderEntry entry = p.findHeader(udp.protocolId(), 0);
-        return entry != null ? entry.offset() + entry.length() : -1;
-    }
 }

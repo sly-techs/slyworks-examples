@@ -26,7 +26,7 @@ import java.time.Duration;
 
 import com.slytechs.foreign.ForeignException;
 import com.slytechs.slypack.protocol.core.Packet;
-import com.slytechs.slypack.protocol.core.header.HeaderEntry;
+import com.slytechs.slypack.protocol.core.payload.Payload;
 import com.slytechs.slypack.protocol.tcpip.ethernet.Ethernet;
 import com.slytechs.slypack.protocol.tcpip.ip.Ip4;
 import com.slytechs.slypack.protocol.tcpip.tcp.Tcp;
@@ -51,6 +51,7 @@ public final class Ex801BasicCapture {
             Ethernet eth = new Ethernet();
             Ip4 ip4 = new Ip4();
             Tcp tcp = new Tcp();
+            Payload payload = new Payload();
 
             /* 1. Open SimWorks with the packet dissector enabled and create a VirtualPort. */
             try (SimSettings settings = new SimSettings()) {
@@ -75,7 +76,7 @@ public final class Ex801BasicCapture {
                                 System.out.printf("#%d %d bytes  %s -> %s  %s:%d -> %s:%d  ttl=%d payload=%d B%n",
                                         count, p.length(), eth.src(), eth.dst(),
                                         ip4.src(), tcp.srcPort(), ip4.dst(), tcp.dstPort(),
-                                        ip4.ttl(), payloadLength(p));
+                                        ip4.ttl(), p.hasHeader(payload) ? payload.length() : 0);
                             }
                             if (count == FRAME_COUNT) {
                                 break;
@@ -97,16 +98,4 @@ public final class Ex801BasicCapture {
         }
     }
 
-    /**
-     * Length of the bytes that follow the last recorded header. The Java bindings
-     * have no Payload header view, so the payload length is taken from the
-     * recorded headers instead.
-     */
-    private static int payloadLength(Packet p) {
-        int end = 0;
-        for (HeaderEntry h : p.headers()) {
-            end = Math.max(end, h.offset() + h.length());
-        }
-        return Math.max(0, p.length() - end);
-    }
 }
