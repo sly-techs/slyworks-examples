@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Sly Technologies SDK - slypcap-examples Java examples
+  Sly Technologies SDK - slyworks-examples Java examples
 
   Copyright (c) 2026 Sly Technologies Inc
   Author: Mark Bednarczyk
@@ -53,8 +53,28 @@
             <artifactId>slyworks-java-backend-sim</artifactId>
         </dependency>
         <dependency>
+            <groupId>com.slytechs.slyworks</groupId>
+            <artifactId>slyworks-java-backend-pcap</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.slytechs.slyworks</groupId>
+            <artifactId>slyworks-java-backend-dpdk</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.slytechs.slyworks</groupId>
+            <artifactId>slyworks-java-backend-napatech</artifactId>
+        </dependency>
+        <dependency>
             <groupId>com.slytechs.slypack</groupId>
             <artifactId>slypack-java-protocol-tcpip</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.slytechs.slypack</groupId>
+            <artifactId>slypack-java-protocol-infra</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.slytechs.slypack</groupId>
+            <artifactId>slypack-java-protocol-web</artifactId>
         </dependency>
     </dependencies>
 
