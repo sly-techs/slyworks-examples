@@ -112,7 +112,7 @@ int main()
         Udp udp;
         Payload payload;
         for (std::uint32_t i = 0; i < kFrameCount; i++) {
-            Optional<Packet &> got = out_channel.try_get(std::chrono::seconds(1));
+            Packet *got = out_channel.try_get(std::chrono::seconds(1));
             if (!got) {
                 std::cerr << "no forwarded frame on sim1\n";
                 break;
