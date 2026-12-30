@@ -20,11 +20,21 @@
  *
  * Overview
  * --------
- * Derives a custom processor from sly::protocol::Processor, which implements
- * both process_packet and process_protocol, and runs it in two modes on a VirtualPort:
- *   1) Attached to a PacketChannel (runs process_packet before delivery).
- *   2) Bound to a ProtocolChannel via fluent ProtocolChannelSettings (runs
- *      process_protocol and emits custom ProtocolArtifact summaries).
+ * Runs custom processors in two modes on a VirtualPort:
+ *   1) Capture::Builder::set_processor() installs a CountingPacketProcessor,
+ *      derived from sly::protocol::PacketProcessor, on the capture. It replaces
+ *      the internal protocol stack of the capture, and its process_packet()
+ *      runs on each packet before the PacketChannel delivers it. Returning
+ *      nullptr would drop the packet.
+ *   2) ProtocolChannelSettings::processor() gives a SummaryProtocolProcessor,
+ *      derived from sly::protocol::ProtocolProcessor, to a ProtocolChannel.
+ *      Its process_protocol() runs once per packet when the ProtocolChannel
+ *      is read and emits custom ProtocolArtifact summaries.
+ *
+ * set_processor(), set_stack() and set_dissector() are mutually exclusive full
+ * replacements of the single processing slot of the capture channels, and a
+ * custom processor cannot be combined with selectors, token settings, token
+ * channels or passive protocol channels. apply() rejects such combinations.
  *
  * Backend use cases
  * -----------------

@@ -20,11 +20,21 @@
  *
  * Overview
  * --------
- * Implements a custom sly_processor_t with both process_packet and
- * process_protocol callbacks and runs it in two modes on a VirtualPort:
- *   1) Attached to a PacketChannel (runs process_packet before delivery).
- *   2) Bound to a ProtocolChannel (runs process_protocol and delivers custom
- *      ProtocolArtifact summaries).
+ * Runs a custom sly_processor_t in two modes on a VirtualPort:
+ *   1) sly_capture_set_processor() installs it on a running capture. It
+ *      replaces the internal protocol stack of the capture, and its
+ *      process_packet callback runs on each packet before the PacketChannel
+ *      delivers it. Returning NULL would drop the packet.
+ *   2) The processor field of sly_protocol_channel_settings_t gives it to a
+ *      ProtocolChannel. Its process_protocol callback runs once per packet
+ *      when the ProtocolChannel is read and emits custom ProtocolArtifact
+ *      summaries.
+ *
+ * sly_capture_set_processor(), sly_capture_set_stack() and
+ * sly_capture_set_dissector() are full replacements of the single processing
+ * slot of the capture channels, and a custom processor cannot be combined
+ * with selectors, token settings, token channels or passive protocol
+ * channels. Such combinations fail with SLY_ERR_CONFIG.
  *
  * Backend use cases
  * -----------------
