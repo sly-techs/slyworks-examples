@@ -108,9 +108,9 @@ Or run one example directly:
 ## Java Examples
 
 The `java/` directory is one Maven project with Java examples for the
-slyworks-java bindings, covering all nine C++ examples in the SIM band
+`slyworks-java-bindings` repository, covering all nine C++ examples in the SIM band
 `ex801`-`ex811`. They use the same numbers and names as the C++ examples.
-It builds against the installed slyworks-java and slypack-java 0.5.0-SNAPSHOT
+It builds against the installed slyworks-java-bindings and slypack-java-bindings 0.5.0-SNAPSHOT
 artifacts and needs Java 22 or newer. The examples use platform threads only.
 
 | Example | C++ counterpart | Description |

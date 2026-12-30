@@ -34,8 +34,8 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>com.slytechs</groupId>
-                <artifactId>slyworks-bom</artifactId>
+                <groupId>com.slytechs.slyworks</groupId>
+                <artifactId>slyworks-java-bom</artifactId>
                 <version>0.5.0-SNAPSHOT</version>
                 <type>pom</type>
                 <scope>import</scope>
@@ -45,16 +45,16 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.slytechs</groupId>
-            <artifactId>slyworks-core</artifactId>
+            <groupId>com.slytechs.slyworks</groupId>
+            <artifactId>slyworks-java-core</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.slytechs</groupId>
-            <artifactId>slyworks-backend-sim</artifactId>
+            <groupId>com.slytechs.slyworks</groupId>
+            <artifactId>slyworks-java-backend-sim</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.slytechs</groupId>
-            <artifactId>slypack-protocol-tcpip</artifactId>
+            <groupId>com.slytechs.slypack</groupId>
+            <artifactId>slypack-java-protocol-tcpip</artifactId>
         </dependency>
     </dependencies>
 
