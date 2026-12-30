@@ -96,13 +96,10 @@ public final class Ex823DispatchTablesAndResolver {
                     return DispatchDecision.useDefault();
                 }
                 long src = ip4.srcRaw();
-                int b0 = (int) (src >>> 24);
-                int b1 = (int) ((src >>> 16) & 0xff);
-                int b2 = (int) ((src >>> 8) & 0xff);
-                if (b0 == 192 && b1 == 168 && b2 == 1) {
+                if ((src & 0xffffff00L) == 0xc0a80100L) {
                     return DispatchDecision.overrideWith(ProtocolId.PAYLOAD);
                 }
-                if (b0 == 10) {
+                if ((src & 0xff000000L) == 0x0a000000L) {
                     return DispatchDecision.useProfile(subnetPorts);
                 }
                 return DispatchDecision.useDefault();
