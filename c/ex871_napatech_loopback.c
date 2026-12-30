@@ -51,7 +51,6 @@
 #include <stdint.h>
 #include <stdio.h>
 
-#include <sly/common/version.h>
 #include <sly/networks/capture.h>
 #include <sly/networks/channel.h>
 #include <sly/networks/napatech.h>
@@ -79,7 +78,7 @@ int main(int argc, char **argv)
 
     sly_error_info_t info;
     sly_error_info_init(&info);
-    sly_networks_t *w = sly_napatech_open("ex871", SLY_VERSION, &settings, &info);
+    sly_networks_t *w = sly_napatech_open("ex871", &settings, &info);
     if (w == NULL) {
         fprintf(stderr, "ex871: cannot open Napatech session: %s\n", info.message);
         return 1;

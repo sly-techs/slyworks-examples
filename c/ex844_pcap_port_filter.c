@@ -44,7 +44,6 @@
 #include <stdio.h>
 
 #include <sly/common/error.h>
-#include <sly/common/version.h>
 #include <sly/networks.h>
 #include <sly/networks/pcap.h>
 #include <sly/networks/port_filter.h>
@@ -80,7 +79,7 @@ int main(void)
     sly_error_info_t err;
     sly_error_info_init(&err);
 
-    sly_networks_t *pcap = sly_pcap_open("pcap-port-filter", SLY_VERSION, NULL, &err);
+    sly_networks_t *pcap = sly_pcap_open("pcap-port-filter", NULL, &err);
     if (pcap == NULL) {
         fprintf(stderr, "sly_pcap_open failed: %s\n", err.message);
         return 1;

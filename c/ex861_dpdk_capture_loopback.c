@@ -46,7 +46,6 @@
 #include <stdint.h>
 #include <stdio.h>
 
-#include <sly/common/version.h>
 #include <sly/networks/capture.h>
 #include <sly/networks/channel.h>
 #include <sly/networks/dpdk.h>
@@ -77,7 +76,7 @@ int main(void)
 
     sly_error_info_t info;
     sly_error_info_init(&info);
-    sly_networks_t *w = sly_dpdk_open("ex861", SLY_VERSION, &settings, &info);
+    sly_networks_t *w = sly_dpdk_open("ex861", &settings, &info);
     if (w == NULL) {
         fprintf(stderr, "ex861: cannot open DPDK session: %s\n", info.message);
         return 1;

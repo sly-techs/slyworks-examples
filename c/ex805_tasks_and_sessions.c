@@ -54,7 +54,6 @@
 #include <string.h>
 
 #include <sly/common/session.h>
-#include <sly/common/version.h>
 #include <sly/networks/capture.h>
 #include <sly/networks/channel.h>
 #include <sly/networks/executor.h>
@@ -130,7 +129,7 @@ int main(void)
 
     /* 1. Open SimWorks and create a VirtualPort. */
     sly_sim_settings_init(&settings);
-    sly_networks_t *sim = sly_sim_open("tasks-and-sessions", SLY_VERSION, &settings, &err);
+    sly_networks_t *sim = sly_sim_open("tasks-and-sessions", &settings, &err);
     if (sim == NULL) {
         fprintf(stderr, "cannot open SimWorks: %s\n", err.message);
         return 1;

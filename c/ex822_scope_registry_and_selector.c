@@ -57,7 +57,6 @@
 #include <stdint.h>
 #include <stdio.h>
 
-#include <sly/common/version.h>
 #include <sly/networks/capture.h>
 #include <sly/networks/channel.h>
 #include <sly/networks/net_scope.h>
@@ -133,7 +132,7 @@ int main(void)
     configure_scope_registry(scope);
 
     sly_sim_settings_init(&settings);
-    sly_networks_t *sim = sly_sim_open_in_scope("scope-registry-sim", SLY_VERSION, scope, &settings, &err);
+    sly_networks_t *sim = sly_sim_open_in_scope("scope-registry-sim", scope, &settings, &err);
     if (sim == NULL) {
         fprintf(stderr, "cannot open SimWorks: %s\n", err.message);
         sly_net_scope_destroy(scope);

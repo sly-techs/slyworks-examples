@@ -42,7 +42,6 @@
 #include <unistd.h>
 
 #include <sly/common/error.h>
-#include <sly/common/version.h>
 #include <sly/networks.h>
 #include <sly/networks/pcap.h>
 #include <sly/networks/sim_frames.h>
@@ -79,7 +78,7 @@ int main(void)
     sly_pcap_dump_close(dump);
 
     /* 2. Open PcapWorks and attach the .pcap file as a read-only offline port. */
-    sly_networks_t *pcap = sly_pcap_open("pcap-offline-capture", SLY_VERSION, NULL, &err);
+    sly_networks_t *pcap = sly_pcap_open("pcap-offline-capture", NULL, &err);
     if (pcap == NULL) {
         unlink(path);
         return 1;

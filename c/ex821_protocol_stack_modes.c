@@ -57,7 +57,6 @@
 #include <string.h>
 
 #include <sly/common/error.h>
-#include <sly/common/version.h>
 #include <sly/networks/capture.h>
 #include <sly/networks/channel.h>
 #include <sly/networks/forward.h>
@@ -197,7 +196,7 @@ static void run_capture_mode(int mode, const char *label)
 
     sly_error_info_init(&err);
     sly_sim_settings_init(&settings);
-    sly_networks_t *sim = sly_sim_open("stack-modes-cap", SLY_VERSION, &settings, &err);
+    sly_networks_t *sim = sly_sim_open("stack-modes-cap", &settings, &err);
     sly_virtual_port_t *sim0 = sly_networks_create_virtual_port(sim, "sim0", NULL, &err);
     sly_packet_channel_t *ch = sly_networks_packet_channel(sim, "rx-0", NULL, &err);
 
@@ -256,7 +255,7 @@ static void run_forward_mode(int mode, const char *label)
 
     sly_error_info_init(&err);
     sly_sim_settings_init(&settings);
-    sly_networks_t *sim = sly_sim_open("stack-modes-fwd", SLY_VERSION, &settings, &err);
+    sly_networks_t *sim = sly_sim_open("stack-modes-fwd", &settings, &err);
     sly_virtual_port_t *sim0 = sly_networks_create_virtual_port(sim, "sim0", NULL, &err);
     sly_virtual_port_t *sim1 = sly_networks_create_virtual_port(sim, "sim1", NULL, &err);
     sly_packet_channel_t *fwd_ch = sly_networks_packet_channel(sim, "fwd-0", NULL, &err);

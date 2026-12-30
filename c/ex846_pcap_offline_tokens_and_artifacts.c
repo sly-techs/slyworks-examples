@@ -49,7 +49,6 @@
 #include <unistd.h>
 
 #include <sly/common/error.h>
-#include <sly/common/version.h>
 #include <sly/networks.h>
 #include <sly/networks/pcap.h>
 #include <sly/networks/protocol_channel.h>
@@ -191,7 +190,7 @@ int main(void)
     settings.packet_size = SLY_PCAP_JUMBO_SNAPLEN;
     printf("rx buffers: snaplen %u, packet_size %u\n", settings.snaplen, settings.packet_size);
 
-    sly_networks_t *pcap = sly_pcap_open("pcap-tokens-artifacts", SLY_VERSION, &settings, &err);
+    sly_networks_t *pcap = sly_pcap_open("pcap-tokens-artifacts", &settings, &err);
     if (pcap == NULL) {
         unlink(path);
         return 1;

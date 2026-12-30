@@ -72,6 +72,14 @@ constexpr std::uint32_t kFrameCount = 4;
 int main()
 {
     try {
+        /*
+         * Constructing a session does not check versions. An application that
+         * wants the check calls require_compatible_version() itself. With no
+         * argument it uses the SLY_VERSION of the headers it was built with,
+         * and it throws IncompatibleVersion on a mismatch.
+         */
+        require_compatible_version();
+
         /* 1. Open SimWorks with the packet dissector enabled and create a VirtualPort. */
         SimWorks sim("basic-capture", SimSettings().enable_packet_dissector(true));
         VirtualPort sim0 = sim.create_virtual_port("sim0");

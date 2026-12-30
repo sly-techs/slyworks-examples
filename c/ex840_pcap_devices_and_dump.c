@@ -42,7 +42,6 @@
 #include <unistd.h>
 
 #include <sly/common/error.h>
-#include <sly/common/version.h>
 #include <sly/networks.h>
 #include <sly/networks/pcap.h>
 #include <sly/protocol/core/address/mac_address.h>
@@ -57,7 +56,7 @@ int main(void)
     snprintf(path, sizeof path, "/tmp/sly_c_ex840_%ld.pcap", (long)getpid());
 
     /* 1. Open PcapWorks. */
-    sly_networks_t *pcap = sly_pcap_open("pcap-devices-dump", SLY_VERSION, NULL, &err);
+    sly_networks_t *pcap = sly_pcap_open("pcap-devices-dump", NULL, &err);
     if (pcap == NULL) {
         return 1;
     }

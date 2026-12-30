@@ -53,7 +53,6 @@
 
 #include <sly/common/text/text.h>
 #include <sly/common/time/timestamp.h>
-#include <sly/common/version.h>
 #include <sly/networks/capture.h>
 #include <sly/networks/channel.h>
 #include <sly/networks/executor.h>
@@ -146,7 +145,7 @@ int main(void)
     /* 1. Open SimWorks with the packet dissector enabled and create a VirtualPort. */
     sly_sim_settings_init(&settings);
     sly_settings_set_enable_packet_dissector(&settings.base, true);
-    sly_networks_t *sim = sly_sim_open("packet-text-format", SLY_VERSION, &settings, &err);
+    sly_networks_t *sim = sly_sim_open("packet-text-format", &settings, &err);
     if (sim == NULL) {
         fprintf(stderr, "cannot open SimWorks: %s\n", err.message);
         return 1;

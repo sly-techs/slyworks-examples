@@ -62,7 +62,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <sly/common/version.h>
 #include <sly/networks/capture.h>
 #include <sly/networks/channel.h>
 #include <sly/networks/protocol_channel.h>
@@ -147,7 +146,7 @@ int main(void)
 
     /* 1. PacketChannel path: process_packet runs on each packet before get(). */
     {
-        sly_networks_t *sim = sly_sim_open("protocol-packet-path", SLY_VERSION, &settings, &err);
+        sly_networks_t *sim = sly_sim_open("protocol-packet-path", &settings, &err);
         if (sim == NULL) {
             fprintf(stderr, "cannot open SimWorks: %s\n", err.message);
             return 1;
@@ -188,7 +187,7 @@ int main(void)
 
     /* 2. ProtocolChannel path: process_protocol emits custom ProtocolArtifacts. */
     {
-        sly_networks_t *sim = sly_sim_open("protocol-artifact-path", SLY_VERSION, &settings, &err);
+        sly_networks_t *sim = sly_sim_open("protocol-artifact-path", &settings, &err);
         if (sim == NULL) {
             fprintf(stderr, "cannot open SimWorks: %s\n", err.message);
             return 1;

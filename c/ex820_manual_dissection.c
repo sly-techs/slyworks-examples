@@ -51,7 +51,6 @@
 
 #include <sly/common/error.h>
 #include <sly/common/text/text.h>
-#include <sly/common/version.h>
 #include <sly/networks/capture.h>
 #include <sly/networks/channel.h>
 #include <sly/networks/runtime.h>
@@ -80,7 +79,7 @@ int main(void)
     /* 1. Open SimWorks with the packet dissector disabled and configure TYPE1 capture. */
     sly_sim_settings_init(&settings);
     sly_settings_set_enable_packet_dissector(&settings.base, false);
-    sly_networks_t *sim = sly_sim_open("manual-dissection", SLY_VERSION, &settings, &err);
+    sly_networks_t *sim = sly_sim_open("manual-dissection", &settings, &err);
     if (sim == NULL) {
         fprintf(stderr, "cannot open SimWorks: %s\n", err.message);
         return 1;

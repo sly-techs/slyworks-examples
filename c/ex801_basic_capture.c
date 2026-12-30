@@ -73,10 +73,20 @@ int main(void)
 
     sly_error_info_init(&err);
 
+    /*
+     * Opening a session does not check versions. An application that wants
+     * the check calls sly_require_compatible_version() itself, passing the
+     * SLY_VERSION of the headers it was built with.
+     */
+    if (sly_require_compatible_version(SLY_VERSION, &err) != SLY_OK) {
+        fprintf(stderr, "incompatible library version: %s\n", err.message);
+        return 1;
+    }
+
     /* 1. Open SimWorks with the packet dissector enabled and create a VirtualPort. */
     sly_sim_settings_init(&settings);
     sly_settings_set_enable_packet_dissector(&settings.base, true);
-    sly_networks_t *sim = sly_sim_open("basic-capture", SLY_VERSION, &settings, &err);
+    sly_networks_t *sim = sly_sim_open("basic-capture", &settings, &err);
     if (sim == NULL) {
         fprintf(stderr, "cannot open SimWorks: %s\n", err.message);
         return 1;

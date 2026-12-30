@@ -51,7 +51,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <sly/common/version.h>
 #include <sly/networks/capture.h>
 #include <sly/networks/channel.h>
 #include <sly/networks/executor.h>
@@ -117,7 +116,7 @@ int main(void)
     /* 1. Open SimWorks with the packet dissector enabled and create an RX+TX VirtualPort. */
     sly_sim_settings_init(&settings);
     sly_settings_set_enable_packet_dissector(&settings.base, true);
-    sly_networks_t *sim = sly_sim_open("transmit-loopback", SLY_VERSION, &settings, &err);
+    sly_networks_t *sim = sly_sim_open("transmit-loopback", &settings, &err);
     if (sim == NULL) {
         fprintf(stderr, "cannot open SimWorks: %s\n", err.message);
         return 1;

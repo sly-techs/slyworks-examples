@@ -53,7 +53,6 @@
 #include <string.h>
 
 #include <sly/common/time/timestamp.h>
-#include <sly/common/version.h>
 #include <sly/networks/iterator.h>
 #include <sly/networks/sim.h>
 #include <sly/networks/sim_frames.h>
@@ -74,7 +73,7 @@ int main(void)
     sly_sim_settings_init(&settings);
 
     /* 1. Open SimWorks, create a VirtualPort, and send one UDP frame. */
-    sly_networks_t *sim = sly_sim_open("packet-descriptors", SLY_VERSION, &settings, &err);
+    sly_networks_t *sim = sly_sim_open("packet-descriptors", &settings, &err);
     if (sim == NULL) {
         fprintf(stderr, "cannot open SimWorks: %s\n", err.message);
         return 1;

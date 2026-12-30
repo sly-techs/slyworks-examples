@@ -45,7 +45,6 @@
 #include <unistd.h>
 
 #include <sly/common/error.h>
-#include <sly/common/version.h>
 #include <sly/networks.h>
 #include <sly/networks/pcap.h>
 #include <sly/networks/sim_frames.h>
@@ -142,7 +141,7 @@ int main(void)
     sly_pcap_settings_init(&settings);
     sly_settings_set_enable_packet_dissector(&settings.base, true);
 
-    sly_networks_t *pcap = sly_pcap_open("pcap-offline-stack", SLY_VERSION, &settings, &err);
+    sly_networks_t *pcap = sly_pcap_open("pcap-offline-stack", &settings, &err);
     if (pcap == NULL) {
         unlink(path);
         return 1;

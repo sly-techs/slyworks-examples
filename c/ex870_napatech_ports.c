@@ -36,7 +36,6 @@
 #include <stdint.h>
 #include <stdio.h>
 
-#include <sly/common/version.h>
 #include <sly/networks/napatech.h>
 #include <sly/networks/works.h>
 #include <sly/protocol/core/l2_frame_type.h>
@@ -47,7 +46,7 @@ int main(void)
 
     sly_error_info_t info;
     sly_error_info_init(&info);
-    sly_networks_t *w = sly_napatech_open("ex870", SLY_VERSION, NULL, &info);
+    sly_networks_t *w = sly_napatech_open("ex870", NULL, &info);
     if (w == NULL) {
         fprintf(stderr, "ex870: cannot open Napatech session: %s\n", info.message);
         return 1;

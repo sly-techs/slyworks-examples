@@ -60,7 +60,6 @@
 #include <time.h>
 #include <unistd.h>
 
-#include <sly/common/version.h>
 #include <sly/networks/capture.h>
 #include <sly/networks/channel.h>
 #include <sly/networks/dpdk.h>
@@ -211,7 +210,7 @@ int main(int argc, char **argv)
 
     sly_error_info_t err;
     sly_error_info_init(&err);
-    sly_networks_t *w = sly_dpdk_open("ex862", SLY_VERSION, &settings, &err);
+    sly_networks_t *w = sly_dpdk_open("ex862", &settings, &err);
     if (w == NULL) {
         fprintf(stderr, "ex862: open failed: %s\n", err.message);
         return 1;

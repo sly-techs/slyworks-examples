@@ -44,7 +44,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <sly/common/version.h>
 #include <sly/networks/dpdk.h>
 #include <sly/networks/works.h>
 #include <sly/protocol/core/l2_frame_type.h>
@@ -76,7 +75,7 @@ int main(int argc, char **argv)
 
     sly_error_info_t info;
     sly_error_info_init(&info);
-    sly_networks_t *w = sly_dpdk_open("ex860", SLY_VERSION, &settings, &info);
+    sly_networks_t *w = sly_dpdk_open("ex860", &settings, &info);
     if (w == NULL) {
         fprintf(stderr, "ex860: cannot open DPDK session: %s\n", info.message);
         return 1;

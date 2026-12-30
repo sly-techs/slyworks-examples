@@ -46,7 +46,6 @@
 #include <string.h>
 
 #include <sly/common/error.h>
-#include <sly/common/version.h>
 #include <sly/networks.h>
 #include <sly/networks/pcap.h>
 #include <sly/networks/port_filter.h>
@@ -115,7 +114,7 @@ int main(int argc, char **argv)
         max_packets = (uint32_t)v;
     }
 
-    sly_networks_t *pcap = sly_pcap_open("pcap-live-to-dump", SLY_VERSION, NULL, &err);
+    sly_networks_t *pcap = sly_pcap_open("pcap-live-to-dump", NULL, &err);
     if (pcap == NULL) {
         fprintf(stderr, "sly_pcap_open failed: %s\n", err.message);
         return 1;

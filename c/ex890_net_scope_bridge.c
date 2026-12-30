@@ -56,7 +56,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <sly/common/version.h>
 #include <sly/networks/capture.h>
 #include <sly/networks/channel.h>
 #include <sly/networks/dpdk.h>
@@ -157,7 +156,7 @@ int main(void)
     sly_dpdk_settings_init(&dpdk_settings);
     sly_settings_set_enable_packet_dissector(&dpdk_settings.base, true);
     dpdk_settings.eal_flags = SLY_DPDK_EAL_NO_HUGE | SLY_DPDK_EAL_NO_PCI | SLY_DPDK_EAL_NO_TELEMETRY;
-    sly_networks_t *dpdk = sly_dpdk_open_in_scope("dpdk-bridge", SLY_VERSION, scope, &dpdk_settings, &err);
+    sly_networks_t *dpdk = sly_dpdk_open_in_scope("dpdk-bridge", scope, &dpdk_settings, &err);
     if (dpdk == NULL) {
         fprintf(stderr, "cannot open DpdkWorks: %s\n", err.message);
         sly_net_scope_destroy(scope);
@@ -165,7 +164,7 @@ int main(void)
     }
 
     sly_sim_settings_init(&sim_settings);
-    sly_networks_t *sim = sly_sim_open_in_scope("sim-bridge", SLY_VERSION, scope, &sim_settings, &err);
+    sly_networks_t *sim = sly_sim_open_in_scope("sim-bridge", scope, &sim_settings, &err);
 
     sly_virtual_port_t *vport0 = sly_net_scope_create_virtual_port(scope, "vport0", NULL, &err);
     sly_virtual_port_t *vport1 = sly_net_scope_create_virtual_port(scope, "vport1", NULL, &err);

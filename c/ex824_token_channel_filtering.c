@@ -68,7 +68,6 @@
 #include <string.h>
 #include <time.h>
 
-#include <sly/common/version.h>
 #include <sly/networks/capture.h>
 #include <sly/networks/channel.h>
 #include <sly/networks/executor.h>
@@ -170,7 +169,7 @@ int main(void)
     /* 1. Open SimWorks with the packet dissector enabled. */
     sly_sim_settings_init(&settings);
     sly_settings_set_enable_packet_dissector(&settings.base, true);
-    sly_networks_t *sim = sly_sim_open("token-filtering", SLY_VERSION, &settings, &err);
+    sly_networks_t *sim = sly_sim_open("token-filtering", &settings, &err);
     if (sim == NULL) {
         fprintf(stderr, "cannot open SimWorks: %s\n", err.message);
         return 1;

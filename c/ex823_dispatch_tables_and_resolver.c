@@ -57,7 +57,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#include <sly/common/version.h>
 #include <sly/networks/capture.h>
 #include <sly/networks/channel.h>
 #include <sly/networks/net_scope.h>
@@ -113,7 +112,7 @@ static void run_capture(const char *label, sly_protocol_stack_t *stack,
     sly_sim_settings_init(&settings);
     sly_settings_set_enable_packet_dissector(&settings.base, true);
 
-    sly_networks_t *sim = sly_sim_open(label, SLY_VERSION, &settings, &err);
+    sly_networks_t *sim = sly_sim_open(label, &settings, &err);
     sly_virtual_port_t *sim0 = sly_networks_create_virtual_port(sim, "sim0", NULL, &err);
     sly_packet_channel_t *ch = sly_networks_packet_channel(sim, "rx-0", NULL, &err);
 

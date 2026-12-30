@@ -46,7 +46,6 @@
 #include <unistd.h>
 
 #include <sly/common/error.h>
-#include <sly/common/version.h>
 #include <sly/networks.h>
 #include <sly/networks/pcap.h>
 #include <sly/networks/sim_frames.h>
@@ -94,7 +93,7 @@ static sly_networks_t *open_pcap(const char *name, sly_error_info_t *err)
     sly_pcap_settings_t settings;
     sly_pcap_settings_init(&settings);
     sly_settings_set_enable_packet_dissector(&settings.base, true);
-    return sly_pcap_open(name, SLY_VERSION, &settings, err);
+    return sly_pcap_open(name, &settings, err);
 }
 
 static void close_pcap(sly_networks_t *pcap, sly_capture_t *cap)
