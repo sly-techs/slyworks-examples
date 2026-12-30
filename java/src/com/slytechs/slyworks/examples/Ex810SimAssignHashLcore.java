@@ -116,15 +116,16 @@ public final class Ex810SimAssignHashLcore {
     public static void main(String[] args) {
         new Ethernet();
 
-        try (SimSettings settings = new SimSettings()) {
-            settings.mode(SimSettings.MODE_LOOPBACK);
-            settings.descriptorType(SimSettings.DESC_TYPE2);
-            settings.packetDissector(true);
-            try (SimWorks sim = SimWorks.open("sim-assign-hash", settings);
-             SimPortConfig portCfg = new SimPortConfig()
-                     .rxQueueCount(CHANNEL_COUNT)
-                     .ringCapacity(1024)
-                     .recycle(SimSettings.RECYCLE_RX_QUEUE);
+        SimSettings settings = new SimSettings();
+        settings.mode(SimSettings.MODE_LOOPBACK);
+        settings.descriptorType(SimSettings.DESC_TYPE2);
+        settings.packetDissector(true);
+        SimPortConfig portCfg = new SimPortConfig()
+                .rxQueueCount(CHANNEL_COUNT)
+                .ringCapacity(1024)
+                .recycle(SimSettings.RECYCLE_RX_QUEUE);
+
+        try (SimWorks sim = SimWorks.open("sim-assign-hash", settings);
              PacketFilter tcpOnly = PacketFilter.of().ip4().tcp()) {
 
             VirtualPort sim0 = sim.createPort("sim0", portCfg);
@@ -197,7 +198,6 @@ public final class Ex810SimAssignHashLcore {
                             + n + " packets");
                 }
                 System.out.println("total: " + total + " packets");
-            }
             }
         }
     }

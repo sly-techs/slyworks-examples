@@ -50,10 +50,11 @@ public final class Ex811SimTransmitPorts {
     private static final int FRAME_LENGTH = 64;
 
     public static void main(String[] args) {
-        try (SimWorks sim = SimWorks.open("sim-tx-ports");
-             SimPortConfig portCfg = new SimPortConfig()
-                     .ringCapacity(1024)
-                     .recycle(SimSettings.RECYCLE_RX_QUEUE)) {
+        SimPortConfig portCfg = new SimPortConfig()
+                .ringCapacity(1024)
+                .recycle(SimSettings.RECYCLE_RX_QUEUE);
+
+        try (SimWorks sim = SimWorks.open("sim-tx-ports")) {
 
             VirtualPort sim0 = sim.createPort("sim0", portCfg);
             VirtualPort sim1 = sim.createPort("sim1", portCfg);

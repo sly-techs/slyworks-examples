@@ -53,61 +53,60 @@ public final class Ex802PacketTextFormat {
         // Ensure TCP/IP dissector is registered before frames are dissected.
         new Ethernet();
 
-        try (SimSettings settings = new SimSettings()) {
-            settings.packetDissector(true);
-            try (SimWorks sim = SimWorks.open("packet-text-format", settings)) {
+        SimSettings settings = new SimSettings();
+        settings.packetDissector(true);
+        try (SimWorks sim = SimWorks.open("packet-text-format", settings)) {
 
-            VirtualPort sim0 = sim.createVirtualPort("sim0");
-            PacketChannel channel = sim.packetChannel("rx-0");
+        VirtualPort sim0 = sim.createVirtualPort("sim0");
+        PacketChannel channel = sim.packetChannel("rx-0");
 
-            try (Capture capture = sim.capture("cap", sim0)
-                    .assignTo(channel)
-                    .descriptorType(DescriptorType.TYPE2)
-                    .apply();
-                 TaskExecutor executor = sim.executor("render-%d");
-                 TextRenderer renderer = new TextRenderer()) {
-                FrameTimingTracker timingTracker = new FrameTimingTracker();
+        try (Capture capture = sim.capture("cap", sim0)
+                .assignTo(channel)
+                .descriptorType(DescriptorType.TYPE2)
+                .apply();
+             TaskExecutor executor = sim.executor("render-%d");
+             TextRenderer renderer = new TextRenderer()) {
+            FrameTimingTracker timingTracker = new FrameTimingTracker();
 
-                AtomicInteger rendered = new AtomicInteger();
-                Timestamp base = Timestamp.ofEpochNanos(BASE_EPOCH_NS);
+            AtomicInteger rendered = new AtomicInteger();
+            Timestamp base = Timestamp.ofEpochNanos(BASE_EPOCH_NS);
 
-                executor.fork("renderer", channel, (task, ch) -> {
-                    while (ch.isActive()) {
-                        Packet p = ch.get();
-                        int idx = rendered.get() + 1;
+            executor.fork("renderer", channel, (task, ch) -> {
+                while (ch.isActive()) {
+                    Packet p = ch.get();
+                    int idx = rendered.get() + 1;
 
-                        p.descriptor().setTimestamp(base.plus(Duration.ofMillis((idx - 1L) * 10L)));
-                        timingTracker.update(p);
+                    p.descriptor().setTimestamp(base.plus(Duration.ofMillis((idx - 1L) * 10L)));
+                    timingTracker.update(p);
 
-                        if (idx == 1) {
-                            { Text text = p.toText(Detail.SUMMARY);
-                                System.out.print("=== frame " + idx + ", detail SUMMARY ===\n" + text);
-                            }
-                        } else if (idx == 2) {
-                            System.out.print("\n=== frame " + idx + ", detail HIGH ===\n" + p.toString(Detail.HIGH));
-                        } else {
-                            FrameTiming timing = timingTracker.timing();
-                            { Contexts ctx = Contexts.empty().with(timing);
-                                String out = renderer.renderToString(Packet.dataEmitter(), p, Detail.DEBUG, ctx);
-                                System.out.print("\n=== frame " + idx + ", detail DEBUG ===\n" + out);
-                            }
+                    if (idx == 1) {
+                        { Text text = p.toText(Detail.SUMMARY);
+                            System.out.print("=== frame " + idx + ", detail SUMMARY ===\n" + text);
                         }
-                        ch.release(p);
-                        rendered.incrementAndGet();
+                    } else if (idx == 2) {
+                        System.out.print("\n=== frame " + idx + ", detail HIGH ===\n" + p.toString(Detail.HIGH));
+                    } else {
+                        FrameTiming timing = timingTracker.timing();
+                        { Contexts ctx = Contexts.empty().with(timing);
+                            String out = renderer.renderToString(Packet.dataEmitter(), p, Detail.DEBUG, ctx);
+                            System.out.print("\n=== frame " + idx + ", detail DEBUG ===\n" + out);
+                        }
                     }
-                    return 0;
-                });
+                    ch.release(p);
+                    rendered.incrementAndGet();
+                }
+                return 0;
+            });
 
-                sim.send(sim0, SimFrames.tcp(50000, 443, 16, 10, 64, 0));
-                sim.send(sim0, SimFrames.udp(6000, 6001, 1, 64, 60, 20));
-                sim.send(sim0, SimFrames.tcp(50001, 443, 16, 30, 64, 2));
+            sim.send(sim0, SimFrames.tcp(50000, 443, 16, 10, 64, 0));
+            sim.send(sim0, SimFrames.udp(6000, 6001, 1, 64, 60, 20));
+            sim.send(sim0, SimFrames.tcp(50001, 443, 16, 30, 64, 2));
 
-                sim.shutdownAfter(Duration.ofMillis(500));
-                sim.awaitTerminated();
+            sim.shutdownAfter(Duration.ofMillis(500));
+            sim.awaitTerminated();
 
-                System.out.println("\npacket text format: " + rendered.get() + " frames rendered");
-            }
-            }
+            System.out.println("\npacket text format: " + rendered.get() + " frames rendered");
+        }
         }
     }
 }

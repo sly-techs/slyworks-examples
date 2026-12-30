@@ -55,70 +55,69 @@ public final class Ex803TransmitLoopback {
             Payload payload = new Payload();
 
             /* 1. Open SimWorks with the packet dissector enabled and create an RX+TX VirtualPort. */
-            try (SimSettings settings = new SimSettings()) {
-                settings.packetDissector(true);
-                try (SimWorks sim = SimWorks.open("transmit-loopback", settings)) {
-                    VirtualPort sim0 = sim.createPort("sim0");
+            SimSettings settings = new SimSettings();
+            settings.packetDissector(true);
+            try (SimWorks sim = SimWorks.open("transmit-loopback", settings)) {
+                VirtualPort sim0 = sim.createPort("sim0");
 
-                    /* 2. Attach Capture and Transmit channels to sim0. */
-                    PacketChannel rxChannel = sim.packetChannel("rx-0");
-                    sim.capture("rx", sim0).assignTo(rxChannel).apply();
+                /* 2. Attach Capture and Transmit channels to sim0. */
+                PacketChannel rxChannel = sim.packetChannel("rx-0");
+                sim.capture("rx", sim0).assignTo(rxChannel).apply();
 
-                    PacketChannel txChannel = sim.packetChannel("tx-0");
-                    sim.transmit("tx").virtualPort(sim0).assignTo(txChannel).apply();
+                PacketChannel txChannel = sim.packetChannel("tx-0");
+                sim.transmit("tx").virtualPort(sim0).assignTo(txChannel).apply();
 
-                    /* 3. Start the receiver task with blocking ch.get(). */
-                    TaskExecutor executor = sim.executor("receiver-%d");
-                    AtomicInteger received = new AtomicInteger();
+                /* 3. Start the receiver task with blocking ch.get(). */
+                TaskExecutor executor = sim.executor("receiver-%d");
+                AtomicInteger received = new AtomicInteger();
 
-                    executor.fork("receiver", rxChannel, (task, ch) -> {
-                        while (ch.isActive()) {
-                            Packet p;
-                            try {
-                                p = ch.get();
-                            } catch (ForeignException e) {
-                                break; /* the channel shut down */
-                            }
-                            int seq = received.get();
-                            StringBuilder line = new StringBuilder();
-                            line.append("received frame ").append(seq).append(" (").append(p.length()).append(" bytes");
-                            if (p.hasHeader(udp)) {
-                                udp.payload(payload);
-                                line.append(", UDP ").append(udp.srcPort()).append(" -> ").append(udp.dstPort());
-                                if (payload.length() > 0) {
-                                    line.append(", sequence byte ")
-                                            .append(payload.data().get(ValueLayout.JAVA_BYTE, 0) & 0xff);
-                                }
-                            }
-                            line.append(')');
-                            System.out.println(line);
-                            ch.release(p);
-                            received.incrementAndGet();
+                executor.fork("receiver", rxChannel, (task, ch) -> {
+                    while (ch.isActive()) {
+                        Packet p;
+                        try {
+                            p = ch.get();
+                        } catch (ForeignException e) {
+                            break; /* the channel shut down */
                         }
-                        return 0;
-                    });
-
-                    /* 4. Fill transmit buffers with UDP frames and release them to sim0. */
-                    int sent = 0;
-                    for (int i = 0; i < FRAME_COUNT; i++) {
-                        byte[] frame = SimFrames.udp(6000, 6001, i, 64, FRAME_LENGTH, 30);
-                        Packet tx = txChannel.get();
-                        MemorySegment.copy(frame, 0, tx.data(), ValueLayout.JAVA_BYTE, 0, frame.length);
-                        txChannel.setPacketLength(tx, frame.length);
-                        txChannel.release(tx);
-                        sent++;
-                        System.out.printf("sent frame %d (%d bytes)%n", i, frame.length);
+                        int seq = received.get();
+                        StringBuilder line = new StringBuilder();
+                        line.append("received frame ").append(seq).append(" (").append(p.length()).append(" bytes");
+                        if (p.hasHeader(udp)) {
+                            udp.payload(payload);
+                            line.append(", UDP ").append(udp.srcPort()).append(" -> ").append(udp.dstPort());
+                            if (payload.length() > 0) {
+                                line.append(", sequence byte ")
+                                        .append(payload.data().get(ValueLayout.JAVA_BYTE, 0) & 0xff);
+                            }
+                        }
+                        line.append(')');
+                        System.out.println(line);
+                        ch.release(p);
+                        received.incrementAndGet();
                     }
+                    return 0;
+                });
 
-                    /* 5. Scheduled top-down shutdown cascades to capture, transmit, and executor;
-                          gentle shutdown drains the frames already looped back to the receiver. */
-                    sim.shutdownAfter(Duration.ofMillis(500));
-                    sim.awaitTerminated(Duration.ofSeconds(5));
-
-                    var stats = sim0.stats();
-                    System.out.printf("sim0 stats: tx=%d, rx=%d%n", stats.txPackets(), stats.rxPackets());
-                    System.out.printf("transmit loopback: %d sent, %d received%n", sent, received.get());
+                /* 4. Fill transmit buffers with UDP frames and release them to sim0. */
+                int sent = 0;
+                for (int i = 0; i < FRAME_COUNT; i++) {
+                    byte[] frame = SimFrames.udp(6000, 6001, i, 64, FRAME_LENGTH, 30);
+                    Packet tx = txChannel.get();
+                    MemorySegment.copy(frame, 0, tx.data(), ValueLayout.JAVA_BYTE, 0, frame.length);
+                    txChannel.setPacketLength(tx, frame.length);
+                    txChannel.release(tx);
+                    sent++;
+                    System.out.printf("sent frame %d (%d bytes)%n", i, frame.length);
                 }
+
+                /* 5. Scheduled top-down shutdown cascades to capture, transmit, and executor;
+                      gentle shutdown drains the frames already looped back to the receiver. */
+                sim.shutdownAfter(Duration.ofMillis(500));
+                sim.awaitTerminated(Duration.ofSeconds(5));
+
+                var stats = sim0.stats();
+                System.out.printf("sim0 stats: tx=%d, rx=%d%n", stats.txPackets(), stats.rxPackets());
+                System.out.printf("transmit loopback: %d sent, %d received%n", sent, received.get());
             }
         } catch (ForeignException e) {
             System.err.println("error: " + e.getMessage());
