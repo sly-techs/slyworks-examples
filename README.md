@@ -108,8 +108,7 @@ Or run one example directly:
 ## Java Examples
 
 The `java/` directory is one Maven project with Java examples for the
-`slyworks-java-bindings` repository, covering all nine C++ examples in the SIM band
-`ex801`-`ex811`. They use the same numbers and names as the C++ examples.
+`slyworks-java-bindings` repository, covering all 29 C++ examples (`ex801`-`ex890`). They use the same numbers and names as the C++ examples.
 It builds against the installed slyworks-java-bindings and slypack-java-bindings 0.5.0-SNAPSHOT
 artifacts and needs Java 22 or newer. The examples use platform threads only.
 
@@ -124,6 +123,26 @@ artifacts and needs Java 22 or newer. The examples use platform threads only.
 | `Ex807PacketDescriptors` | `ex807_packet_descriptors` | Attaches a `Type2Descriptor` to a captured packet, records headers via `PacketDescriptor`, binds header and `Payload` views, rebuilds the header list, and sets TX routing fields. |
 | `Ex810SimAssignHashLcore` | `ex810_sim_assign_hash_lcore` | Distributes 160 bidirectional TCP flows across 4 channels using a symmetric 5-tuple Toeplitz `HashPolicy` and routes non-TCP traffic to a 5th channel via `Assign` rules with worker lcore pinning. |
 | `Ex811SimTransmitPorts` | `ex811_sim_transmit_ports` | Transmits 25 packets from one TX channel across two SIM ports using per-packet `setTxPort()` and `setTxIgnore()` descriptor fields. |
+| `Ex820ManualDissection` | `ex820_manual_dissection` | Captures raw TYPE1 packets (dissector disabled), attaches a Type2Descriptor on demand, and dissects with the registered tcpip PacketDissector. |
+| `Ex821ProtocolStackModes` | `ex821_protocol_stack_modes` | Runs all four packet-processing modes (stack fast=false/true, PacketDissector, custom PacketProcessor) on Capture and Forward. |
+| `Ex822ScopeRegistryAndSelector` | `ex822_scope_registry_and_selector` | Configures a shared NetScope dissector registry, creates scope-unique ProtocolSelectors, and captures with TYPE3 selective dissection. |
+| `Ex823DispatchTablesAndResolver` | `ex823_dispatch_tables_and_resolver` | Clones a PortTable to map UDP port 5300 to DNS and installs a per-subnet DispatchResolver on a ProtocolStack. |
+| `Ex824TokenChannelFiltering` | `ex824_token_channel_filtering` | Demonstrates channel-, operation-, and endpoint-level protocol token filtering across three TokenChannel reader tasks. |
+| `Ex840PcapDevicesAndDump` | `ex840_pcap_devices_and_dump` | Lists host libpcap devices through PcapWorks and writes synthetic Ethernet frames to a temporary .pcap file with PcapDump. |
+| `Ex841PcapOfflineCapture` | `ex841_pcap_offline_capture` | Writes a temporary .pcap file and reads it back through an offline PcapWorks port until clean EOF. |
+| `Ex842PcapOfflineProtocolStack` | `ex842_pcap_offline_protocol_stack` | Replays TCP, DNS, HTTP, and TLS frames from an offline .pcap file through a ProtocolStack into a PacketChannel and TokenChannel. |
+| `Ex843PcapLiveToDump` | `ex843_pcap_live_to_dump` | Captures live traffic from a host libpcap interface and writes it to a .pcap file via PcapDump. |
+| `Ex844PcapPortFilter` | `ex844_pcap_port_filter` | Lists PcapWorks ports and queries them with PortFilter predicates. |
+| `Ex845PcapOfflineBpfAndDlt` | `ex845_pcap_offline_bpf_and_dlt` | Demonstrates offline DLT auto-detection, explicit DLT override, portable PacketFilter, and native per-capture BPF filtering. |
+| `Ex846PcapOfflineTokensAndArtifacts` | `ex846_pcap_offline_tokens_and_artifacts` | Fans out an offline .pcap capture into a PacketChannel, a ProtocolChannel of custom artifacts, and a TokenChannel. |
+| `Ex847PcapOfflineToDumpRewrite` | `ex847_pcap_offline_to_dump_rewrite` | Filters an offline .pcap file to TCP-only via a PacketProcessor, writes to a new PcapDump, and verifies the output. |
+| `Ex860DpdkPorts` | `ex860_dpdk_ports` | Lists DPDK ports (virtual net_ring0 by default, or live PCI ports with --live). |
+| `Ex861DpdkCaptureLoopback` | `ex861_dpdk_capture_loopback` | Transmits and recaptures UDP frames through a DPDK net_ring0 loopback device. |
+| `Ex862DpdkLiveCapture` | `ex862_dpdk_live_capture` | Captures and dissects IPv4/UDP frames on DPDK ports (virtual net_ring0 by default, or --live). |
+| `Ex870NapatechPorts` | `ex870_napatech_ports` | Lists Napatech SmartNIC ports with link state, speed, MTU, and MAC address. |
+| `Ex871NapatechLoopback` | `ex871_napatech_loopback` | Transmits UDP frames on one Napatech port and receives and dissects them on a cabled peer port. |
+| `Ex872NapatechLiveCapture` | `ex872_napatech_live_capture` | Captures and dissects live IPv4/UDP/TCP frames from a Napatech SmartNIC port. |
+| `Ex890NetScopeBridge` | `ex890_net_scope_bridge` | Bridges DpdkWorks and SimWorks across two scope-owned VirtualPorts on one shared NetScope and TaskExecutor. |
 
 `SimFrames` builds the same sample frames as the C++ `SimFrames` builders.
 
