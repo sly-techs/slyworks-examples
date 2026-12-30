@@ -110,9 +110,7 @@ public final class Ex806ProtocolChannel {
             int packets = 0;
             while (packets < FRAME_COUNT && channel.isActive()) {
                 Packet p = channel.get();
-                if (p == null) {
-                    break;
-                }
+
                 packets++;
                 System.out.println("  packet " + packets + ": " + p.length() + " bytes");
                 channel.release(p);

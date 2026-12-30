@@ -169,9 +169,7 @@ public final class Ex810SimAssignHashLcore {
                 executor.fork("rx-worker", channels.get(q), (task, ch) -> {
                     while (ch.isActive()) {
                         Packet p = ch.get();
-                        if (p == null) {
-                            break;
-                        }
+                        
                         counts[idx].incrementAndGet();
                         ch.release(p);
                     }

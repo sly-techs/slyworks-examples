@@ -63,11 +63,8 @@ public final class Ex805TasksAndSessions {
             executor.fork("packet-reader", channel, (task, ch) -> {
                 while (ch.isActive()) {
                     Packet p = ch.get();
-                    if (p == null) {
-                        break;
-                    }
-                    packetsSeen.incrementAndGet();
 
+                    packetsSeen.incrementAndGet();
                     byte[] data = new byte[] { (byte) (p.length() & 0xff), 0, 0, 0 };
                     tokens.tryEmit(TokenValue.of(TOKEN_KIND_PACKET, 0, 0L, 0L, data));
 

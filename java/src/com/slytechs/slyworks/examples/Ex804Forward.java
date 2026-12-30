@@ -23,7 +23,6 @@
 package com.slytechs.slyworks.examples;
 
 import java.time.Duration;
-import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.slytechs.slypack.protocol.core.Packet;
@@ -93,13 +92,12 @@ public final class Ex804Forward {
 
             int received = 0;
             for (int i = 0; i < FRAME_COUNT; i++) {
-                Optional<Packet> got = outChannel.tryGet(Duration.ofSeconds(1));
-                if (got.isEmpty()) {
+                Packet p = outChannel.tryGet(Duration.ofSeconds(1));
+                if (p == null) {
                     System.err.println("no forwarded frame on sim1");
                     break;
                 }
-                Packet p = got.get();
-                received++;
+                                received++;
                 if (p.hasHeader(ip4) && p.hasHeader(udp)) {
                     udp.payload(payload);
                     StringBuilder line = new StringBuilder();
