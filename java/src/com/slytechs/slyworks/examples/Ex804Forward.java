@@ -47,90 +47,85 @@ public final class Ex804Forward {
     private static final int FRAME_LENGTH = 60;
 
     public static void main(String[] args) {
-        try {
-            /* Header objects are reusable and load the protocol dissectors, so they are created once, before frames are sent. */
-            Ip4 forwardIp4 = new Ip4();
-            Ip4 ip4 = new Ip4();
-            Udp udp = new Udp();
-            Payload payload = new Payload();
+        /* Header objects are reusable and load the protocol dissectors, so they are created once, before frames are sent. */
+        Ip4 forwardIp4 = new Ip4();
+        Ip4 ip4 = new Ip4();
+        Udp udp = new Udp();
+        Payload payload = new Payload();
 
-            /* 1. Open SimWorks with the packet dissector enabled and create input/output VirtualPorts. */
-            SimSettings settings = new SimSettings();
-            settings.packetDissector(true);
-            try (SimWorks sim = SimWorks.open("forward", settings)) {
-                VirtualPort inPort = sim.createPort("sim0");
-                VirtualPort outPort = sim.createPort("sim1");
+        /* 1. Open SimWorks with the packet dissector enabled and create input/output VirtualPorts. */
+        SimSettings settings = new SimSettings();
+        settings.packetDissector(true);
+        try (SimWorks sim = SimWorks.open("forward", settings)) {
+            VirtualPort inPort = sim.createPort("sim0");
+            VirtualPort outPort = sim.createPort("sim1");
 
-                /* 2. Forward sim0 -> sim1, and capture sim1 to see the forwarded frames. */
-                PacketChannel fwdChannel = sim.packetChannel("fwd-0");
-                sim.forward("fwd").rxVirtualPort(inPort).txVirtualPort(outPort).assignTo(fwdChannel).apply();
+            /* 2. Forward sim0 -> sim1, and capture sim1 to see the forwarded frames. */
+            PacketChannel fwdChannel = sim.packetChannel("fwd-0");
+            sim.forward("fwd").rxVirtualPort(inPort).txVirtualPort(outPort).assignTo(fwdChannel).apply();
 
-                PacketChannel outChannel = sim.packetChannel("out-1");
-                sim.capture("out", outPort).assignTo(outChannel).apply();
+            PacketChannel outChannel = sim.packetChannel("out-1");
+            sim.capture("out", outPort).assignTo(outChannel).apply();
 
-                /* 3. Run the forwarder task, which decrements the IPv4 TTL in place. */
-                TaskExecutor executor = sim.executor("forwarder-%d");
-                AtomicInteger forwarded = new AtomicInteger();
+            /* 3. Run the forwarder task, which decrements the IPv4 TTL in place. */
+            TaskExecutor executor = sim.executor("forwarder-%d");
+            AtomicInteger forwarded = new AtomicInteger();
 
-                executor.fork("forwarder", fwdChannel, (task, ch) -> {
-                    while (ch.isActive()) {
-                        Packet p;
-                        try {
-                            p = ch.get();
-                        } catch (ForeignException e) {
-                            break; /* the channel shut down */
-                        }
-                        if (p.hasHeader(forwardIp4) && forwardIp4.ttl() > 0) {
-                            forwardIp4.setTtl(forwardIp4.ttl() - 1);
-                        }
-                        forwarded.incrementAndGet();
-                        ch.release(p);
+            executor.fork("forwarder", fwdChannel, (task, ch) -> {
+                while (ch.isActive()) {
+                    Packet p;
+                    try {
+                        p = ch.get();
+                    } catch (ForeignException e) {
+                        break; /* the channel shut down */
                     }
-                    return 0;
-                });
-
-                /* 4. Send UDP frames into sim0 and read the forwarded frames from sim1. */
-                for (int i = 0; i < FRAME_COUNT; i++) {
-                    sim.send(inPort, SimFrames.udp(6000, 6001, i, 64, FRAME_LENGTH, 30));
+                    if (p.hasHeader(forwardIp4) && forwardIp4.ttl() > 0) {
+                        forwardIp4.setTtl(forwardIp4.ttl() - 1);
+                    }
+                    forwarded.incrementAndGet();
+                    ch.release(p);
                 }
+                return 0;
+            });
 
-                int received = 0;
-                for (int i = 0; i < FRAME_COUNT; i++) {
-                    Optional<Packet> got = outChannel.tryGet(Duration.ofSeconds(1));
-                    if (got.isEmpty()) {
-                        System.err.println("no forwarded frame on sim1");
-                        break;
-                    }
-                    Packet p = got.get();
-                    received++;
-                    if (p.hasHeader(ip4) && p.hasHeader(udp)) {
-                        udp.payload(payload);
-                        StringBuilder line = new StringBuilder();
-                        line.append("forwarded frame ").append(received).append(": ").append(p.length())
-                                .append(" bytes, ttl=").append(ip4.ttl()).append(", UDP ")
-                                .append(udp.srcPort()).append(" -> ").append(udp.dstPort());
-                        if (payload.length() > 0) {
-                            line.append(", sequence byte ")
-                                    .append(payload.data().get(java.lang.foreign.ValueLayout.JAVA_BYTE, 0) & 0xff);
-                        }
-                        System.out.println(line);
-                    }
-                    outChannel.release(p);
-                }
-
-                /* 5. Schedule top-down shutdown and wait for the runtime to terminate. */
-                sim.shutdownAfter(Duration.ofMillis(50));
-                sim.awaitTerminated(Duration.ofSeconds(5));
-
-                var inStats = inPort.stats();
-                var outStats = outPort.stats();
-                System.out.printf("sim0: rx=%d; sim1: tx=%d, rx=%d%n",
-                        inStats.rxPackets(), outStats.txPackets(), outStats.rxPackets());
-                System.out.printf("forward: %d forwarded, %d received on sim1%n", forwarded.get(), received);
+            /* 4. Send UDP frames into sim0 and read the forwarded frames from sim1. */
+            for (int i = 0; i < FRAME_COUNT; i++) {
+                sim.send(inPort, SimFrames.udp(6000, 6001, i, 64, FRAME_LENGTH, 30));
             }
-        } catch (ForeignException e) {
-            System.err.println("error: " + e.getMessage());
-            System.exit(1);
+
+            int received = 0;
+            for (int i = 0; i < FRAME_COUNT; i++) {
+                Optional<Packet> got = outChannel.tryGet(Duration.ofSeconds(1));
+                if (got.isEmpty()) {
+                    System.err.println("no forwarded frame on sim1");
+                    break;
+                }
+                Packet p = got.get();
+                received++;
+                if (p.hasHeader(ip4) && p.hasHeader(udp)) {
+                    udp.payload(payload);
+                    StringBuilder line = new StringBuilder();
+                    line.append("forwarded frame ").append(received).append(": ").append(p.length())
+                            .append(" bytes, ttl=").append(ip4.ttl()).append(", UDP ")
+                            .append(udp.srcPort()).append(" -> ").append(udp.dstPort());
+                    if (payload.length() > 0) {
+                        line.append(", sequence byte ")
+                                .append(payload.data().get(java.lang.foreign.ValueLayout.JAVA_BYTE, 0) & 0xff);
+                    }
+                    System.out.println(line);
+                }
+                outChannel.release(p);
+            }
+
+            /* 5. Schedule top-down shutdown and wait for the runtime to terminate. */
+            sim.shutdownAfter(Duration.ofMillis(50));
+            sim.awaitTerminated(Duration.ofSeconds(5));
+
+            var inStats = inPort.stats();
+            var outStats = outPort.stats();
+            System.out.printf("sim0: rx=%d; sim1: tx=%d, rx=%d%n",
+                    inStats.rxPackets(), outStats.txPackets(), outStats.rxPackets());
+            System.out.printf("forward: %d forwarded, %d received on sim1%n", forwarded.get(), received);
         }
     }
 }
