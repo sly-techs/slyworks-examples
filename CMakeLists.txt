@@ -41,7 +41,7 @@
 #
 
 cmake_minimum_required(VERSION 3.25)
-project(sly_networks_examples VERSION 0.5.0 LANGUAGES C CXX)
+project(sly_networks_examples VERSION 0.6.0 LANGUAGES C CXX)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
