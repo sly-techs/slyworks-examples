@@ -22,7 +22,6 @@ import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.PacketChannel;
 import com.slytechs.slyworks.core.PortFilter;
 import com.slytechs.slyworks.core.PortInfo;
-import com.slytechs.slyworks.core.SlyWorks;
 
 /**
  * Captures and dissects live frames from a Napatech SmartNIC port (default {@code nt4}).
@@ -37,7 +36,7 @@ public final class Ex872NapatechLiveCapture {
         NapatechSettings settings = new NapatechSettings();
         settings.packetDissector(true);
 
-        try (NapatechWorks session = new NapatechWorks("ex872", settings, SlyWorks.VERSION)) {
+        try (NapatechWorks session = new NapatechWorks("ex872", settings)) {
             List<PortInfo> matched = session.ports(new PortFilter().matchIfPresent(device));
             String port = matched.isEmpty() ? device : matched.get(0).name();
 

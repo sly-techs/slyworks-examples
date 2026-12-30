@@ -16,7 +16,6 @@ import com.slytechs.slyworks.backend.dpdk.DpdkSettings;
 import com.slytechs.slyworks.backend.dpdk.DpdkWorks;
 import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.PacketChannel;
-import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.Transmit;
 
 /**
@@ -36,7 +35,7 @@ public final class Ex861DpdkCaptureLoopback {
                 .vdevs("net_ring0")
                 .txBurstSize(1);
 
-        try (DpdkWorks w = new DpdkWorks("ex861", settings, SlyWorks.VERSION)) {
+        try (DpdkWorks w = new DpdkWorks("ex861", settings)) {
             PacketChannel rx = w.packetChannel("rx");
             Capture cap = w.capture("cap", "net_ring0").assignTo(rx).apply();
             PacketChannel txCh = w.packetChannel("tx");

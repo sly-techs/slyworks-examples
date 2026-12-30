@@ -26,7 +26,6 @@ import com.slytechs.slyworks.backend.pcap.PcapWorks;
 import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.PacketChannel;
 import com.slytechs.slyworks.core.SessionShutdownException;
-import com.slytechs.slyworks.core.SlyWorks;
 
 /**
  * Demonstrates offline DLT auto-detection, explicit DLT override, portable
@@ -100,7 +99,7 @@ public final class Ex845PcapOfflineBpfAndDlt {
             settings.packetDissector(true);
             Counts a;
             Counts o;
-            try (PcapWorks pcap = new PcapWorks("pcap-bpf-dlt", settings, SlyWorks.VERSION)) {
+            try (PcapWorks pcap = new PcapWorks("pcap-bpf-dlt", settings)) {
                 int pAuto = pcap.openOffline(path);
                 a = readOffline(pcap, pAuto, "auto", null, null);
                 int pOvr = pcap.openOffline(path, PcapDump.DLT_EN10MB);
@@ -110,7 +109,7 @@ public final class Ex845PcapOfflineBpfAndDlt {
             }
 
             Counts f;
-            try (PcapWorks fltPcap = new PcapWorks("pcap-filter", settings, SlyWorks.VERSION);
+            try (PcapWorks fltPcap = new PcapWorks("pcap-filter", settings);
                  PacketFilter tcpFilter = PacketFilter.of().ip4().tcp()) {
                 int pFlt = fltPcap.openOffline(path);
                 System.out.println("packet filter: bpf \"" + tcpFilter.toBpf() + "\"");
@@ -120,7 +119,7 @@ public final class Ex845PcapOfflineBpfAndDlt {
             }
 
             Counts b;
-            try (PcapWorks bpfPcap = new PcapWorks("pcap-bpf", settings, SlyWorks.VERSION)) {
+            try (PcapWorks bpfPcap = new PcapWorks("pcap-bpf", settings)) {
                 int pBpf = bpfPcap.openOffline(path);
                 b = readOffline(bpfPcap, pBpf, "bpf-tcp", "tcp", null);
                 bpfPcap.shutdown();

@@ -29,7 +29,6 @@ import com.slytechs.slyworks.backend.pcap.PcapWorks;
 import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.PacketChannel;
 import com.slytechs.slyworks.core.SessionShutdownException;
-import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.TaskExecutor;
 import com.slytechs.slyworks.core.protocol.LayerContext;
 import com.slytechs.slyworks.core.protocol.ProcessorContext;
@@ -110,7 +109,7 @@ public final class Ex846PcapOfflineTokensAndArtifacts {
 
             PcapSettings settings = new PcapSettings();
             settings.packetDissector(true);
-            try (PcapWorks pcap = new PcapWorks("pcap-offline-fanout", settings, SlyWorks.VERSION);
+            try (PcapWorks pcap = new PcapWorks("pcap-offline-fanout", settings);
                  ProtocolStack stack = ProtocolStack.builder().build();
                  FrameSummaryProcessor processor = new FrameSummaryProcessor()) {
                 int port = pcap.openOffline(path);

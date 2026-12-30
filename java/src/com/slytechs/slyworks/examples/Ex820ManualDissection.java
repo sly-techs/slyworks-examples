@@ -24,7 +24,6 @@ import com.slytechs.slyworks.backend.sim.SimSettings;
 import com.slytechs.slyworks.backend.sim.SimWorks;
 import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.PacketChannel;
-import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.VirtualPort;
 
 /**
@@ -39,7 +38,7 @@ public final class Ex820ManualDissection {
         Tcpip.protocolTcpipRegisterDissectors();
 
         try (SimWorks sim = new SimWorks("manual-dissection",
-                (SimSettings) new SimSettings().packetDissector(false), SlyWorks.VERSION)) {
+                (SimSettings) new SimSettings().packetDissector(false))) {
             VirtualPort sim0 = sim.createVirtualPort("sim0");
             PacketChannel channel = sim.packetChannel("rx-0");
             Capture capture = sim.capture("cap", sim0)

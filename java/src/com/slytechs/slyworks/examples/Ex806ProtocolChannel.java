@@ -24,7 +24,6 @@ import java.time.Duration;
 
 import com.slytechs.slypack.protocol.core.Packet;
 import com.slytechs.slyworks.backend.sim.SimWorks;
-import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.PacketChannel;
 import com.slytechs.slyworks.core.VirtualPort;
@@ -95,7 +94,7 @@ public final class Ex806ProtocolChannel {
 
     public static void main(String[] args) {
         // 1. PacketChannel path: processPacket runs on each packet before get().
-        try (SimWorks sim = new SimWorks("protocol-packet-path", null, SlyWorks.VERSION);
+        try (SimWorks sim = new SimWorks("protocol-packet-path", null);
              CountingPacketProcessor processor = new CountingPacketProcessor()) {
             VirtualPort sim0 = sim.createVirtualPort("sim0");
             PacketChannel channel = sim.packetChannel("rx-0");
@@ -121,7 +120,7 @@ public final class Ex806ProtocolChannel {
         }
 
         // 2. ProtocolChannel path: processProtocol emits custom ProtocolArtifacts.
-        try (SimWorks sim = new SimWorks("protocol-artifact-path", null, SlyWorks.VERSION);
+        try (SimWorks sim = new SimWorks("protocol-artifact-path", null);
              SummaryProtocolProcessor processor = new SummaryProtocolProcessor()) {
             VirtualPort sim0 = sim.createVirtualPort("sim0");
             ProtocolChannel protocolChannel = sim.protocolChannel(

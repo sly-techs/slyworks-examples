@@ -22,7 +22,6 @@ import com.slytechs.slyworks.backend.sim.SimSettings;
 import com.slytechs.slyworks.backend.sim.SimWorks;
 import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.PacketChannel;
-import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.Task;
 import com.slytechs.slyworks.core.TaskExecutor;
 import com.slytechs.slyworks.core.VirtualPort;
@@ -93,7 +92,7 @@ public final class Ex824TokenChannelFiltering {
         System.out.println("token channel filtering:");
 
         try (SimWorks sim = new SimWorks("token-filtering",
-                (SimSettings) new SimSettings().packetDissector(true), SlyWorks.VERSION);
+                (SimSettings) new SimSettings().packetDissector(true));
              ProtocolStack stack = ProtocolStack.builder().build()) {
             TokenChannelSettings settings = new TokenChannelSettings()
                     .enableTokens(PackId.TCPIP, TokenMask.protocolTokenMask(ProtocolId.ETHERNET)

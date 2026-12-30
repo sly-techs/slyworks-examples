@@ -14,7 +14,6 @@ import java.util.List;
 import com.slytechs.slyworks.backend.dpdk.DpdkSettings;
 import com.slytechs.slyworks.backend.dpdk.DpdkWorks;
 import com.slytechs.slyworks.core.PortInfo;
-import com.slytechs.slyworks.core.SlyWorks;
 
 /**
  * Opens a {@link DpdkWorks} session (defaulting to a virtual {@code net_ring0}
@@ -35,7 +34,7 @@ public final class Ex860DpdkPorts {
             settings.noHuge(true).noPci(true).noTelemetry(true).vdevs("net_ring0");
         }
 
-        try (DpdkWorks w = new DpdkWorks("ex860", settings, SlyWorks.VERSION)) {
+        try (DpdkWorks w = new DpdkWorks("ex860", settings)) {
             List<PortInfo> ports = w.ports();
             int n = ports.size();
             System.out.println("ex860: " + n + " DPDK port" + (n == 1 ? "" : "s")

@@ -30,7 +30,6 @@ import com.slytechs.slypack.protocol.tcpip.ethernet.Ethernet;
 import com.slytechs.slyworks.backend.sim.SimPortConfig;
 import com.slytechs.slyworks.backend.sim.SimSettings;
 import com.slytechs.slyworks.backend.sim.SimWorks;
-import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.PacketChannel;
 import com.slytechs.slyworks.core.TaskExecutor;
@@ -126,7 +125,7 @@ public final class Ex810SimAssignHashLcore {
                 .ringCapacity(1024)
                 .recycle(SimSettings.RECYCLE_RX_QUEUE);
 
-        try (SimWorks sim = new SimWorks("sim-assign-hash", settings, SlyWorks.VERSION);
+        try (SimWorks sim = new SimWorks("sim-assign-hash", settings);
              PacketFilter tcpOnly = PacketFilter.of().ip4().tcp()) {
 
             VirtualPort sim0 = sim.createPort("sim0", portCfg);

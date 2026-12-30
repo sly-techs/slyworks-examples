@@ -34,7 +34,6 @@ import com.slytechs.slypack.protocol.core.tracker.FrameTiming;
 import com.slytechs.slypack.protocol.core.tracker.FrameTimingTracker;
 import com.slytechs.slyworks.backend.sim.SimSettings;
 import com.slytechs.slyworks.backend.sim.SimWorks;
-import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.PacketChannel;
 import com.slytechs.slyworks.core.TaskExecutor;
@@ -52,7 +51,7 @@ public final class Ex802PacketTextFormat {
     public static void main(String[] args) {
         SimSettings settings = new SimSettings();
         settings.packetDissector(true);
-        try (SimWorks sim = new SimWorks("packet-text-format", settings, SlyWorks.VERSION)) {
+        try (SimWorks sim = new SimWorks("packet-text-format", settings)) {
 
         VirtualPort sim0 = sim.createVirtualPort("sim0");
         PacketChannel channel = sim.packetChannel("rx-0");

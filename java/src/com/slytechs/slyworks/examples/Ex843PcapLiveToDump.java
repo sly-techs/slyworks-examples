@@ -21,7 +21,6 @@ import com.slytechs.slyworks.core.PacketChannel;
 import com.slytechs.slyworks.core.PortFilter;
 import com.slytechs.slyworks.core.PortInfo;
 import com.slytechs.slyworks.core.SessionShutdownException;
-import com.slytechs.slyworks.core.SlyWorks;
 
 /**
  * Captures live packets from a selected libpcap interface for up to 2 seconds
@@ -37,7 +36,7 @@ public final class Ex843PcapLiveToDump {
         Path outPath = Path.of(args.length > 1 ? args[1] : DEFAULT_OUT_PATH);
         int maxPackets = args.length > 2 ? Integer.parseInt(args[2]) : DEFAULT_MAX_PACKETS;
 
-        try (PcapWorks pcap = new PcapWorks("pcap-live-to-dump", new PcapSettings(), SlyWorks.VERSION)) {
+        try (PcapWorks pcap = new PcapWorks("pcap-live-to-dump", new PcapSettings())) {
             PortFilter filter = new PortFilter().linkState(PortFilter.LINK_UP);
             if (ifaceArg != null && !ifaceArg.isEmpty()) {
                 filter.matchIfPresent(ifaceArg);

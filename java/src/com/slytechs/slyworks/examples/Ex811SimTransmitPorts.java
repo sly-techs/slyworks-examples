@@ -31,7 +31,6 @@ import com.slytechs.slypack.protocol.core.descriptor.DescriptorType;
 import com.slytechs.slyworks.backend.sim.SimPortConfig;
 import com.slytechs.slyworks.backend.sim.SimSettings;
 import com.slytechs.slyworks.backend.sim.SimWorks;
-import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.PacketChannel;
 import com.slytechs.slyworks.core.TaskExecutor;
@@ -55,7 +54,7 @@ public final class Ex811SimTransmitPorts {
                 .ringCapacity(1024)
                 .recycle(SimSettings.RECYCLE_RX_QUEUE);
 
-        try (SimWorks sim = new SimWorks("sim-tx-ports", null, SlyWorks.VERSION)) {
+        try (SimWorks sim = new SimWorks("sim-tx-ports", null)) {
 
             VirtualPort sim0 = sim.createPort("sim0", portCfg);
             VirtualPort sim1 = sim.createPort("sim1", portCfg);

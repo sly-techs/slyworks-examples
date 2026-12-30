@@ -46,6 +46,8 @@ public final class Ex801BasicCapture {
     private static final int FRAME_COUNT = 4;
 
     public static void main(String[] args) {
+        SlyWorks.requireCompatibleVersion(SlyWorks.VERSION);
+
         /* Reusable header views for dissecting received frames. */
         Ethernet eth = new Ethernet();
         Ip4 ip4 = new Ip4();
@@ -55,7 +57,7 @@ public final class Ex801BasicCapture {
         /* 1. Open SimWorks with the packet dissector enabled and create a VirtualPort. */
         SimSettings settings = new SimSettings();
         settings.packetDissector(true);
-        try (SimWorks sim = new SimWorks("basic-capture", settings, SlyWorks.VERSION)) {
+        try (SimWorks sim = new SimWorks("basic-capture", settings)) {
             VirtualPort sim0 = sim.createPort("sim0");
 
             /* 2. Open a PacketIterator directly on VirtualPort sim0 and send sample frames. */

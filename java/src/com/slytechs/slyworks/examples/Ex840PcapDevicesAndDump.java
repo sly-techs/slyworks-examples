@@ -17,7 +17,6 @@ import com.slytechs.slyworks.backend.pcap.PcapDump;
 import com.slytechs.slyworks.backend.pcap.PcapSettings;
 import com.slytechs.slyworks.backend.pcap.PcapWorks;
 import com.slytechs.slyworks.core.PortInfo;
-import com.slytechs.slyworks.core.SlyWorks;
 
 /**
  * Enumerates host libpcap devices through {@link PcapWorks} and writes
@@ -27,7 +26,7 @@ public final class Ex840PcapDevicesAndDump {
 
     public static void main(String[] args) throws Exception {
         Path path = Path.of("/tmp/sly_java_ex840_" + ProcessHandle.current().pid() + ".pcap");
-        try (PcapWorks pcap = new PcapWorks("pcap-devices-dump", new PcapSettings(), SlyWorks.VERSION)) {
+        try (PcapWorks pcap = new PcapWorks("pcap-devices-dump", new PcapSettings())) {
             List<PortInfo> ports = pcap.ports();
             System.out.println("pcap backend '" + pcap.backendName() + "': " + ports.size() + " host device(s)");
             for (int i = 0; i < ports.size() && i < 8; i++) {

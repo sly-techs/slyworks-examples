@@ -20,7 +20,6 @@ import com.slytechs.slyworks.backend.pcap.PcapWorks;
 import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.PacketChannel;
 import com.slytechs.slyworks.core.SessionShutdownException;
-import com.slytechs.slyworks.core.SlyWorks;
 
 /**
  * Writes a deterministic temporary {@code .pcap} file and reads it back through
@@ -42,7 +41,7 @@ public final class Ex841PcapOfflineCapture {
                 }
             }
 
-            try (PcapWorks pcap = new PcapWorks("pcap-offline-capture", new PcapSettings(), SlyWorks.VERSION)) {
+            try (PcapWorks pcap = new PcapWorks("pcap-offline-capture", new PcapSettings())) {
                 int port = pcap.openOffline(path);
                 PacketChannel ch = pcap.packetChannel("rx-offline");
                 Capture cap = pcap.capture("cap-offline", port).assignTo(ch).apply();

@@ -32,7 +32,6 @@ import com.slytechs.slypack.protocol.core.payload.Payload;
 import com.slytechs.slypack.protocol.tcpip.udp.Udp;
 import com.slytechs.slyworks.backend.sim.SimSettings;
 import com.slytechs.slyworks.backend.sim.SimWorks;
-import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.PacketChannel;
 import com.slytechs.slyworks.core.TaskExecutor;
 import com.slytechs.slyworks.core.VirtualPort;
@@ -56,7 +55,7 @@ public final class Ex803TransmitLoopback {
         /* 1. Open SimWorks with the packet dissector enabled and create an RX+TX VirtualPort. */
         SimSettings settings = new SimSettings();
         settings.packetDissector(true);
-        try (SimWorks sim = new SimWorks("transmit-loopback", settings, SlyWorks.VERSION)) {
+        try (SimWorks sim = new SimWorks("transmit-loopback", settings)) {
             VirtualPort sim0 = sim.createPort("sim0");
 
             /* 2. Attach Capture and Transmit channels to sim0. */

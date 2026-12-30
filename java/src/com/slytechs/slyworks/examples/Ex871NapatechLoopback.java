@@ -19,7 +19,6 @@ import com.slytechs.slyworks.backend.napatech.NapatechSettings;
 import com.slytechs.slyworks.backend.napatech.NapatechWorks;
 import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.PacketChannel;
-import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.Transmit;
 
 /**
@@ -37,7 +36,7 @@ public final class Ex871NapatechLoopback {
         NapatechSettings settings = new NapatechSettings();
         settings.packetDissector(true);
 
-        try (NapatechWorks session = new NapatechWorks("ex871", settings, SlyWorks.VERSION)) {
+        try (NapatechWorks session = new NapatechWorks("ex871", settings)) {
             PacketChannel rx = session.packetChannel("rx");
             Capture cap = session.capture("cap", rxPort).assignTo(rx).apply();
             PacketChannel txCh = session.packetChannel("tx");

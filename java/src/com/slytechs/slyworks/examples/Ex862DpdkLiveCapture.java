@@ -21,7 +21,6 @@ import com.slytechs.slyworks.backend.dpdk.DpdkWorks;
 import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.PacketChannel;
 import com.slytechs.slyworks.core.PortInfo;
-import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.Transmit;
 
 /**
@@ -49,7 +48,7 @@ public final class Ex862DpdkLiveCapture {
             settings.noHuge(true).noPci(true).noTelemetry(true).vdevs("net_ring0").txBurstSize(1);
         }
 
-        try (DpdkWorks w = new DpdkWorks("ex862", settings, SlyWorks.VERSION)) {
+        try (DpdkWorks w = new DpdkWorks("ex862", settings)) {
             List<PortInfo> ports = w.ports();
             if (ports.isEmpty()) {
                 System.out.println("ex862: no DPDK ports available");

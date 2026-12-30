@@ -33,7 +33,6 @@ import com.slytechs.slyworks.backend.sim.SimWorks;
 import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.Forward;
 import com.slytechs.slyworks.core.PacketChannel;
-import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.VirtualPort;
 import com.slytechs.slyworks.core.protocol.LayerContext;
 import com.slytechs.slyworks.core.protocol.PacketProcessor;
@@ -105,7 +104,7 @@ public final class Ex821ProtocolStackModes {
             }
         };
 
-        try (customProc; SimWorks sim = new SimWorks("stack-modes-cap", new SimSettings(), SlyWorks.VERSION)) {
+        try (customProc; SimWorks sim = new SimWorks("stack-modes-cap", new SimSettings())) {
             VirtualPort sim0 = sim.createVirtualPort("sim0");
             PacketChannel ch = sim.packetChannel("rx-0");
 
@@ -160,7 +159,7 @@ public final class Ex821ProtocolStackModes {
             }
         };
 
-        try (customProc; SimWorks sim = new SimWorks("stack-modes-fwd", new SimSettings(), SlyWorks.VERSION)) {
+        try (customProc; SimWorks sim = new SimWorks("stack-modes-fwd", new SimSettings())) {
             VirtualPort sim0 = sim.createVirtualPort("sim0");
             VirtualPort sim1 = sim.createVirtualPort("sim1");
             PacketChannel fwdCh = sim.packetChannel("fwd-0");

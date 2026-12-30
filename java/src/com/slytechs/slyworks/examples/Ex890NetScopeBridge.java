@@ -24,7 +24,6 @@ import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.Forward;
 import com.slytechs.slyworks.core.NetScope;
 import com.slytechs.slyworks.core.PacketChannel;
-import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.TaskExecutor;
 import com.slytechs.slyworks.core.Transmit;
 import com.slytechs.slyworks.core.VirtualPort;
@@ -49,8 +48,8 @@ public final class Ex890NetScopeBridge {
         dpdkSettings.packetDissector(true);
 
         try (NetScope scope = new NetScope("net-scope-bridge");
-             DpdkWorks dpdk = new DpdkWorks("dpdk-bridge", scope, dpdkSettings, SlyWorks.VERSION);
-             SimWorks sim = new SimWorks("sim-bridge", scope, new SimSettings(), SlyWorks.VERSION)) {
+             DpdkWorks dpdk = new DpdkWorks("dpdk-bridge", scope, dpdkSettings);
+             SimWorks sim = new SimWorks("sim-bridge", scope, new SimSettings())) {
             VirtualPort vport0 = scope.createVirtualPort("vport0");
             VirtualPort vport1 = scope.createVirtualPort("vport1");
             System.out.println("net scope bridge: " + scope.virtualPortCount() + " virtual ports");

@@ -25,7 +25,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import com.slytechs.slypack.protocol.core.Packet;
 import com.slytechs.slyworks.backend.sim.SimWorks;
-import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.PacketChannel;
 import com.slytechs.slyworks.core.TaskExecutor;
@@ -45,7 +44,7 @@ public final class Ex805TasksAndSessions {
     private static final int FRAME_COUNT = 16;
 
     public static void main(String[] args) {
-        try (SimWorks sim = new SimWorks("tasks-and-sessions", null, SlyWorks.VERSION)) {
+        try (SimWorks sim = new SimWorks("tasks-and-sessions", null)) {
             VirtualPort sim0 = sim.createVirtualPort("sim0");
             PacketChannel channel = sim.packetChannel("rx-0");
             TokenChannel tokens = sim.tokenChannel("packet-events", new TokenChannelSettings().capacity(64));

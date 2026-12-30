@@ -31,7 +31,6 @@ import com.slytechs.slyworks.backend.sim.SimWorks;
 import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.NetScope;
 import com.slytechs.slyworks.core.PacketChannel;
-import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.VirtualPort;
 
 /**
@@ -44,7 +43,7 @@ public final class Ex823DispatchTablesAndResolver {
 
     private static void runCapture(String label, ProtocolStack stack, List<byte[]> frames) {
         try (SimWorks sim = new SimWorks(label,
-                (SimSettings) new SimSettings().packetDissector(true), SlyWorks.VERSION)) {
+                (SimSettings) new SimSettings().packetDissector(true))) {
             VirtualPort sim0 = sim.createVirtualPort("sim0");
             PacketChannel ch = sim.packetChannel("rx-0");
 

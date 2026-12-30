@@ -15,7 +15,6 @@ import com.slytechs.slyworks.backend.pcap.PcapSettings;
 import com.slytechs.slyworks.backend.pcap.PcapWorks;
 import com.slytechs.slyworks.core.PortFilter;
 import com.slytechs.slyworks.core.PortInfo;
-import com.slytechs.slyworks.core.SlyWorks;
 
 /**
  * Lists libpcap ports and queries them with {@link PortFilter} predicates.
@@ -31,7 +30,7 @@ public final class Ex844PcapPortFilter {
     }
 
     public static void main(String[] args) {
-        try (PcapWorks pcap = new PcapWorks("pcap-port-filter", new PcapSettings(), SlyWorks.VERSION)) {
+        try (PcapWorks pcap = new PcapWorks("pcap-port-filter", new PcapSettings())) {
             List<PortInfo> ports = pcap.ports();
             System.out.println("pcap ports: " + ports.size());
             for (PortInfo p : ports) {

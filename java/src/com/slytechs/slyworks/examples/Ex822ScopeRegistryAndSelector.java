@@ -25,7 +25,6 @@ import com.slytechs.slyworks.backend.sim.SimWorks;
 import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.NetScope;
 import com.slytechs.slyworks.core.PacketChannel;
-import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.VirtualPort;
 
 /**
@@ -49,7 +48,7 @@ public final class Ex822ScopeRegistryAndSelector {
                     + (reg.isProtocolEnabled(ProtocolId.VXLAN) ? "yes" : "no"));
             scope.enableProtocol(ProtocolId.VXLAN, true);
 
-            try (SimWorks sim = new SimWorks("scope-registry-sim", scope, new SimSettings(), SlyWorks.VERSION);
+            try (SimWorks sim = new SimWorks("scope-registry-sim", scope, new SimSettings());
                  ProtocolSelector sel = scope.createSelector()
                          .select(ProtocolId.DNS)
                          .select(ProtocolId.HTTP, 1)

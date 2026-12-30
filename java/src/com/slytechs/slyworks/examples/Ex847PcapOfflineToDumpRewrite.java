@@ -23,7 +23,6 @@ import com.slytechs.slyworks.backend.pcap.PcapWorks;
 import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.PacketChannel;
 import com.slytechs.slyworks.core.SessionShutdownException;
-import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.protocol.LayerContext;
 import com.slytechs.slyworks.core.protocol.PacketProcessor;
 import com.slytechs.slyworks.core.protocol.ProcessorContext;
@@ -79,7 +78,7 @@ public final class Ex847PcapOfflineToDumpRewrite {
             int seen;
             int kept;
             try (TcpOnlyFilter filter = new TcpOnlyFilter();
-                 PcapWorks pcap = new PcapWorks("pcap-rewrite", settings, SlyWorks.VERSION)) {
+                 PcapWorks pcap = new PcapWorks("pcap-rewrite", settings)) {
                 int port = pcap.openOffline(inPath);
                 PacketChannel ch = pcap.packetChannel("rx-filter");
                 Capture cap = pcap.capture("cap-filter", port)
@@ -105,7 +104,7 @@ public final class Ex847PcapOfflineToDumpRewrite {
             }
 
             int verified = 0;
-            try (PcapWorks verify = new PcapWorks("pcap-verify", settings, SlyWorks.VERSION)) {
+            try (PcapWorks verify = new PcapWorks("pcap-verify", settings)) {
                 int port = verify.openOffline(outPath);
                 PacketChannel ch = verify.packetChannel("rx-verify");
                 Capture cap = verify.capture("cap-verify", port).assignTo(ch).apply();

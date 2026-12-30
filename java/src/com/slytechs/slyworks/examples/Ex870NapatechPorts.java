@@ -14,7 +14,6 @@ import java.util.List;
 import com.slytechs.slyworks.backend.napatech.NapatechSettings;
 import com.slytechs.slyworks.backend.napatech.NapatechWorks;
 import com.slytechs.slyworks.core.PortInfo;
-import com.slytechs.slyworks.core.SlyWorks;
 
 /**
  * Opens a {@link NapatechWorks} session and lists all Napatech SmartNIC ports.
@@ -22,7 +21,7 @@ import com.slytechs.slyworks.core.SlyWorks;
 public final class Ex870NapatechPorts {
 
     public static void main(String[] args) {
-        try (NapatechWorks w = new NapatechWorks("ex870", new NapatechSettings(), SlyWorks.VERSION)) {
+        try (NapatechWorks w = new NapatechWorks("ex870", new NapatechSettings())) {
             List<PortInfo> ports = w.ports();
             int n = ports.size();
             System.out.println("ex870: " + n + " Napatech port" + (n == 1 ? "" : "s"));

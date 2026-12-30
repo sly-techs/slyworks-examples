@@ -36,7 +36,6 @@ import com.slytechs.slyworks.backend.pcap.PcapWorks;
 import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.PacketChannel;
 import com.slytechs.slyworks.core.SessionShutdownException;
-import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.TaskExecutor;
 import com.slytechs.slyworks.core.token.TokenChannel;
 import com.slytechs.slyworks.core.token.TokenChannelSettings;
@@ -72,7 +71,7 @@ public final class Ex842PcapOfflineProtocolStack {
 
             PcapSettings settings = new PcapSettings();
             settings.packetDissector(true);
-            try (PcapWorks pcap = new PcapWorks("pcap-offline-stack", settings, SlyWorks.VERSION);
+            try (PcapWorks pcap = new PcapWorks("pcap-offline-stack", settings);
                  ProtocolStack stack = ProtocolStack.builder().build()) {
                 int port = pcap.openOffline(path);
 
