@@ -33,6 +33,7 @@ import com.slytechs.slypack.protocol.tcpip.ethernet.Ethernet;
 import com.slytechs.slypack.protocol.tcpip.ip.Ip4;
 import com.slytechs.slypack.protocol.tcpip.udp.Udp;
 import com.slytechs.slyworks.backend.sim.SimWorks;
+import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.PacketIterator;
 import com.slytechs.slyworks.core.VirtualPort;
 
@@ -44,7 +45,7 @@ import com.slytechs.slyworks.core.VirtualPort;
 public final class Ex807PacketDescriptors {
 
     public static void main(String[] args) {
-        try (SimWorks sim = SimWorks.open("packet-descriptors")) {
+        try (SimWorks sim = new SimWorks("packet-descriptors", null, SlyWorks.VERSION)) {
             VirtualPort sim0 = sim.createVirtualPort("sim0");
 
             Ethernet eth = new Ethernet();

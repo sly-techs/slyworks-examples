@@ -32,6 +32,7 @@ import com.slytechs.slypack.protocol.tcpip.ip.Ip4;
 import com.slytechs.slypack.protocol.tcpip.udp.Udp;
 import com.slytechs.slyworks.backend.sim.SimSettings;
 import com.slytechs.slyworks.backend.sim.SimWorks;
+import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.PacketChannel;
 import com.slytechs.slyworks.core.TaskExecutor;
 import com.slytechs.slyworks.core.VirtualPort;
@@ -55,7 +56,7 @@ public final class Ex804Forward {
         /* 1. Open SimWorks with the packet dissector enabled and create input/output VirtualPorts. */
         SimSettings settings = new SimSettings();
         settings.packetDissector(true);
-        try (SimWorks sim = SimWorks.open("forward", settings)) {
+        try (SimWorks sim = new SimWorks("forward", settings, SlyWorks.VERSION)) {
             VirtualPort inPort = sim.createPort("sim0");
             VirtualPort outPort = sim.createPort("sim1");
 

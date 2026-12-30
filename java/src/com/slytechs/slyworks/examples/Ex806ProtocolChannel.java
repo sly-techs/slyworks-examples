@@ -24,6 +24,7 @@ import java.time.Duration;
 
 import com.slytechs.slypack.protocol.core.Packet;
 import com.slytechs.slyworks.backend.sim.SimWorks;
+import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.PacketChannel;
 import com.slytechs.slyworks.core.VirtualPort;
@@ -94,60 +95,58 @@ public final class Ex806ProtocolChannel {
 
     public static void main(String[] args) {
         // 1. PacketChannel path: processPacket runs on each packet before get().
-        try (SimWorks sim = SimWorks.open("protocol-packet-path");
+        try (SimWorks sim = new SimWorks("protocol-packet-path", null, SlyWorks.VERSION);
              CountingPacketProcessor processor = new CountingPacketProcessor()) {
             VirtualPort sim0 = sim.createVirtualPort("sim0");
             PacketChannel channel = sim.packetChannel("rx-0");
-            try (Capture capture = sim.capture("packets", sim0)
+            Capture capture = sim.capture("packets", sim0)
                     .assignTo(channel)
                     .setProcessor(processor)
-                    .apply()) {
+                    .apply();
 
-                sendFrames(sim, sim0);
+            sendFrames(sim, sim0);
 
-                System.out.println("packet channel (process_packet path):");
-                int packets = 0;
-                while (packets < FRAME_COUNT && channel.isActive()) {
-                    Packet p = channel.get();
-                    if (p == null) {
-                        break;
-                    }
-                    packets++;
-                    System.out.println("  packet " + packets + ": " + p.length() + " bytes");
-                    channel.release(p);
+            System.out.println("packet channel (process_packet path):");
+            int packets = 0;
+            while (packets < FRAME_COUNT && channel.isActive()) {
+                Packet p = channel.get();
+                if (p == null) {
+                    break;
                 }
-                sim.shutdown();
-                sim.awaitTerminated(Duration.ofSeconds(5));
-                System.out.println("  packets " + packets + ", process_packet calls " + processor.packetCalls);
+                packets++;
+                System.out.println("  packet " + packets + ": " + p.length() + " bytes");
+                channel.release(p);
             }
+            sim.shutdown();
+            sim.awaitTerminated(Duration.ofSeconds(5));
+            System.out.println("  packets " + packets + ", process_packet calls " + processor.packetCalls);
         }
 
         // 2. ProtocolChannel path: processProtocol emits custom ProtocolArtifacts.
-        try (SimWorks sim = SimWorks.open("protocol-artifact-path");
+        try (SimWorks sim = new SimWorks("protocol-artifact-path", null, SlyWorks.VERSION);
              SummaryProtocolProcessor processor = new SummaryProtocolProcessor()) {
             VirtualPort sim0 = sim.createVirtualPort("sim0");
             ProtocolChannel protocolChannel = sim.protocolChannel(
                     "summaries", new ProtocolChannelSettings().processor(processor));
-            try (Capture capture = sim.capture("protocols", sim0)
+            Capture capture = sim.capture("protocols", sim0)
                     .assignTo(protocolChannel)
-                    .apply()) {
+                    .apply();
 
-                sendFrames(sim, sim0);
+            sendFrames(sim, sim0);
 
-                System.out.println("protocol channel (process_protocol path):");
-                int artifacts = 0;
-                while (artifacts < FRAME_COUNT && protocolChannel.isActive()) {
-                    ProtocolArtifact artifact = protocolChannel.get();
-                    artifacts++;
-                    PacketSummary summary = (PacketSummary) artifact;
-                    System.out.printf("  artifact %d: kind 0x%x, sequence %d, length %d%n",
-                            artifacts, artifact.kind(), summary.sequence, summary.length);
-                    protocolChannel.release(artifact);
-                }
-                sim.shutdown();
-                sim.awaitTerminated(Duration.ofSeconds(5));
-                System.out.println("  artifacts " + artifacts + ", process_protocol calls " + processor.protocolCalls);
+            System.out.println("protocol channel (process_protocol path):");
+            int artifacts = 0;
+            while (artifacts < FRAME_COUNT && protocolChannel.isActive()) {
+                ProtocolArtifact artifact = protocolChannel.get();
+                artifacts++;
+                PacketSummary summary = (PacketSummary) artifact;
+                System.out.printf("  artifact %d: kind 0x%x, sequence %d, length %d%n",
+                        artifacts, artifact.kind(), summary.sequence, summary.length);
+                protocolChannel.release(artifact);
             }
+            sim.shutdown();
+            sim.awaitTerminated(Duration.ofSeconds(5));
+            System.out.println("  artifacts " + artifacts + ", process_protocol calls " + processor.protocolCalls);
         }
     }
 }

@@ -32,9 +32,9 @@ import com.slytechs.slypack.protocol.core.Packet;
 import com.slytechs.slypack.protocol.core.descriptor.DescriptorType;
 import com.slytechs.slypack.protocol.core.tracker.FrameTiming;
 import com.slytechs.slypack.protocol.core.tracker.FrameTimingTracker;
-import com.slytechs.slypack.protocol.tcpip.ethernet.Ethernet;
 import com.slytechs.slyworks.backend.sim.SimSettings;
 import com.slytechs.slyworks.backend.sim.SimWorks;
+import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.PacketChannel;
 import com.slytechs.slyworks.core.TaskExecutor;
@@ -50,22 +50,19 @@ public final class Ex802PacketTextFormat {
     private static final long BASE_EPOCH_NS = 1_700_000_000_000_000_000L;
 
     public static void main(String[] args) {
-        // Ensure TCP/IP dissector is registered before frames are dissected.
-        new Ethernet();
-
         SimSettings settings = new SimSettings();
         settings.packetDissector(true);
-        try (SimWorks sim = SimWorks.open("packet-text-format", settings)) {
+        try (SimWorks sim = new SimWorks("packet-text-format", settings, SlyWorks.VERSION)) {
 
         VirtualPort sim0 = sim.createVirtualPort("sim0");
         PacketChannel channel = sim.packetChannel("rx-0");
 
-        try (Capture capture = sim.capture("cap", sim0)
+        Capture capture = sim.capture("cap", sim0)
                 .assignTo(channel)
                 .descriptorType(DescriptorType.TYPE2)
                 .apply();
-             TaskExecutor executor = sim.executor("render-%d");
-             TextRenderer renderer = new TextRenderer()) {
+        TaskExecutor executor = sim.executor("render-%d");
+        try (TextRenderer renderer = new TextRenderer()) {
             FrameTimingTracker timingTracker = new FrameTimingTracker();
 
             AtomicInteger rendered = new AtomicInteger();

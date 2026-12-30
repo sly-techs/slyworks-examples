@@ -30,6 +30,7 @@ import com.slytechs.slypack.protocol.tcpip.ethernet.Ethernet;
 import com.slytechs.slyworks.backend.sim.SimPortConfig;
 import com.slytechs.slyworks.backend.sim.SimSettings;
 import com.slytechs.slyworks.backend.sim.SimWorks;
+import com.slytechs.slyworks.core.SlyWorks;
 import com.slytechs.slyworks.core.Capture;
 import com.slytechs.slyworks.core.PacketChannel;
 import com.slytechs.slyworks.core.TaskExecutor;
@@ -125,7 +126,7 @@ public final class Ex810SimAssignHashLcore {
                 .ringCapacity(1024)
                 .recycle(SimSettings.RECYCLE_RX_QUEUE);
 
-        try (SimWorks sim = SimWorks.open("sim-assign-hash", settings);
+        try (SimWorks sim = new SimWorks("sim-assign-hash", settings, SlyWorks.VERSION);
              PacketFilter tcpOnly = PacketFilter.of().ip4().tcp()) {
 
             VirtualPort sim0 = sim.createPort("sim0", portCfg);
@@ -143,7 +144,7 @@ public final class Ex810SimAssignHashLcore {
                             .priority(1)
                             .layer3(HashType.L3_IP));
 
-            try (Capture cap = sim.capture("sim-dist", sim0)
+            Capture cap = sim.capture("sim-dist", sim0)
                     .lcoreRange(FIRST_LCORE, FIRST_LCORE + CHANNEL_COUNT - 1)
                     .assign(new Assign()
                             .priority(0)
@@ -159,49 +160,48 @@ public final class Ex810SimAssignHashLcore {
                             .color(2)
                             .tag("non-tcp"))
                     .apply();
-                 TaskExecutor executor = sim.executor("worker-%d")) {
+            TaskExecutor executor = sim.executor("worker-%d");
 
-                AtomicLong[] counts = new AtomicLong[CHANNEL_COUNT];
-                for (int q = 0; q < CHANNEL_COUNT; q++) {
-                    counts[q] = new AtomicLong();
-                    final int idx = q;
-                    executor.fork("rx-worker", channels.get(q), (task, ch) -> {
-                        while (ch.isActive()) {
-                            Packet p = ch.get();
-                            if (p == null) {
-                                break;
-                            }
-                            counts[idx].incrementAndGet();
-                            ch.release(p);
+            AtomicLong[] counts = new AtomicLong[CHANNEL_COUNT];
+            for (int q = 0; q < CHANNEL_COUNT; q++) {
+                counts[q] = new AtomicLong();
+                final int idx = q;
+                executor.fork("rx-worker", channels.get(q), (task, ch) -> {
+                    while (ch.isActive()) {
+                        Packet p = ch.get();
+                        if (p == null) {
+                            break;
                         }
-                        return 0;
-                    });
-                }
-
-                for (int i = 0; i < TCP_FLOW_COUNT; i++) {
-                    int clientPort = 40000 + i;
-                    int clientGroup = 2 + i / 250;
-                    int clientHost = 1 + i % 250;
-                    sim.send(sim0, tcpFrame(clientPort, 443, clientGroup, clientHost, false, i));
-                    sim.send(sim0, tcpFrame(443, clientPort, clientGroup, clientHost, true, i));
-                }
-
-                for (int i = 0; i < UDP_FRAME_COUNT; i++) {
-                    sim.send(sim0, SimFrames.udp(6000 + i, 53, i, 64, 60, 10));
-                }
-
-                sim.shutdownAfter(Duration.ofMillis(500));
-                sim.awaitTerminated(Duration.ofSeconds(5));
-
-                long total = 0;
-                for (int q = 0; q < CHANNEL_COUNT; q++) {
-                    long n = counts[q].get();
-                    total += n;
-                    System.out.println(channels.get(q).name() + " (lcore " + (FIRST_LCORE + q) + "): "
-                            + n + " packets");
-                }
-                System.out.println("total: " + total + " packets");
+                        counts[idx].incrementAndGet();
+                        ch.release(p);
+                    }
+                    return 0;
+                });
             }
+
+            for (int i = 0; i < TCP_FLOW_COUNT; i++) {
+                int clientPort = 40000 + i;
+                int clientGroup = 2 + i / 250;
+                int clientHost = 1 + i % 250;
+                sim.send(sim0, tcpFrame(clientPort, 443, clientGroup, clientHost, false, i));
+                sim.send(sim0, tcpFrame(443, clientPort, clientGroup, clientHost, true, i));
+            }
+
+            for (int i = 0; i < UDP_FRAME_COUNT; i++) {
+                sim.send(sim0, SimFrames.udp(6000 + i, 53, i, 64, 60, 10));
+            }
+
+            sim.shutdownAfter(Duration.ofMillis(500));
+            sim.awaitTerminated(Duration.ofSeconds(5));
+
+            long total = 0;
+            for (int q = 0; q < CHANNEL_COUNT; q++) {
+                long n = counts[q].get();
+                total += n;
+                System.out.println(channels.get(q).name() + " (lcore " + (FIRST_LCORE + q) + "): "
+                        + n + " packets");
+            }
+            System.out.println("total: " + total + " packets");
         }
     }
 }
